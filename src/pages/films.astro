@@ -1,0 +1,289 @@
+---
+// /films: the second branch of the homepage fork. Content lives in src/content/films/*.md.
+import Page from '../layouts/Page.astro';
+import { getFilms, embedUrl } from '../lib/content.js';
+import '@fontsource/courier-prime/400.css';
+
+const { films, writing } = await getFilms();
+const lead = films[0];
+const pad = (n: number) => String(n).padStart(2, '0');
+const meta = (d: { form: string; year?: number | string; runtime?: string }) =>
+  [d.form, d.year, d.runtime].filter(Boolean).join(' · ');
+// Each placeholder frame gets its own light angle so empty stills don't all look the same.
+const beam = (i: number) => `--bx:${[28, 68, 44, 80, 18][i % 5]}%;--by:${[24, 34, 18, 40, 30][i % 5]}%`;
+---
+
+<Page
+  title="Films — Anudeep Mareedu"
+  description="Short films by Anudeep Mareedu."
+  section="films"
+>
+  <section class="wrap hero">
+    <p class="kicker thread">02 — Films</p>
+    <h1>Films{writing.length > 0 && <em> &amp; writing</em>}</h1>
+    <p class="role">Writer · Filmmaker</p>
+  </section>
+
+  {!lead && writing.length === 0 && (
+    <section class="wrap empty">
+      <p>The films are on their way.</p>
+      <a class="btn" href="/games">See the games <span class="arrow">→</span></a>
+    </section>
+  )}
+
+  {lead && (
+    <section class="room" aria-labelledby="lead-title">
+      <div class="wrap room-inner">
+        <div class="frame" data-embed={embedUrl(lead.data.video)}>
+          <div class="still" style={beam(0)}>
+            {lead.data.still
+              ? <img src={lead.data.still} alt={lead.data.stillAlt ?? ''} />
+              : <span class="gate">F. 01</span>}
+          </div>
+          {lead.data.video && (
+            <button class="play" type="button" aria-label={`Play ${lead.data.trailer ? "the trailer for " : ""}${lead.data.title}`}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
+            </button>
+          )}
+        </div>
+        <div class="lead-meta">
+          <p class="kicker">{lead.data.status ?? "Now screening"}</p>
+          <h2 id="lead-title">{lead.data.title}{lead.data.draft && <span class="pill">Draft</span>}</h2>
+          <p class="facts">{meta(lead.data)}{lead.data.trailer && " · Trailer"}</p>
+          {lead.data.roles.length > 0 && <p class="roles">{lead.data.roles.join(' · ')}</p>}
+          {lead.data.logline && <p class="logline">{lead.data.logline}</p>}
+          {lead.data.notes.length > 0 && (
+            <ul class="notes">{lead.data.notes.map((n) => <li>{n}</li>)}</ul>
+          )}
+          {lead.data.link && (
+            <a class="btn light" href={lead.data.link.url} target="_blank" rel="noopener">
+              {lead.data.link.label} <span class="arrow">↗</span>
+            </a>
+          )}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {films.length > 1 && (
+    <section class="wrap section" id="filmography">
+      <div class="section-head">
+        <h2>Filmography</h2>
+        <p class="count">{pad(films.length)} films</p>
+      </div>
+      <ol class="index">
+        {films.map((f, i) => {
+          const d = f.data;
+          const embed = embedUrl(d.video);
+          const Tag = embed ? 'button' : d.link ? 'a' : 'div';
+          const attrs = embed
+            ? { type: 'button', 'data-embed': embed, 'data-title': d.title }
+            : d.link
+              ? { href: d.link.url, target: '_blank', rel: 'noopener' }
+              : {};
+          return (
+            <li>
+              <Tag class:list={['row', { live: embed || d.link }]} {...attrs}>
+                <span class="n">{pad(i + 1)}</span>
+                <span class="t">
+                  <span class="title">{d.title}{d.status && <span class="pill live">{d.status}</span>}{d.draft && <span class="pill">Draft</span>}</span>
+                  {d.logline && <span class="line">{d.logline}</span>}
+                </span>
+                <span class="f">{[d.form, d.runtime].filter(Boolean).join(' · ')}</span>
+                <span class="r">{d.roles.join(', ')}</span>
+                <span class="y">{d.year ?? "—"}</span>
+                <span class="peek" aria-hidden="true">
+                  <span class="still" style={beam(i)}>
+                    {d.still ? <img src={d.still} alt="" loading="lazy" /> : <span class="gate">F. {pad(i + 1)}</span>}
+                  </span>
+                </span>
+              </Tag>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  )}
+
+  {writing.length > 0 && (
+    <section class="wrap section" id="writing">
+      <div class="section-head">
+        <h2>Writing</h2>
+        <p class="count">Scripts &amp; stories</p>
+      </div>
+      <ul class="pages">
+        {writing.map((w) => {
+          const d = w.data;
+          return (
+            <li class="page">
+              <p class="form">{d.form} · {d.year}</p>
+              <h3>{d.title}{d.draft && <span class="pill">Draft</span>}</h3>
+              {d.logline && <p class="logline">{d.logline}</p>}
+              <p class="foot">
+                {d.status && <span class="status">{d.status}</span>}
+                {d.link && (
+                  <a href={d.link.url} target="_blank" rel="noopener">{d.link.label} <span class="arrow">→</span></a>
+                )}
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  )}
+
+  <dialog class="player" aria-label="Film player">
+    <div class="player-bar">
+      <p class="player-title"></p>
+      <button class="close" type="button" aria-label="Close player">Close ✕</button>
+    </div>
+    <div class="screen"><iframe title="Film" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>
+  </dialog>
+</Page>
+
+<script>
+  // The lead film plays in place; any other film opens in the player dialog.
+  const frame = document.querySelector<HTMLElement>('.room .frame');
+  frame?.querySelector('.play')?.addEventListener('click', () => {
+    const src = frame.dataset.embed;
+    if (!src) return;
+    frame.classList.add('playing');
+    frame.insertAdjacentHTML(
+      'beforeend',
+      `<iframe src="${src}" title="Film" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`,
+    );
+  });
+
+  const dialog = document.querySelector<HTMLDialogElement>('dialog.player');
+  const iframe = dialog?.querySelector('iframe');
+  const caption = dialog?.querySelector('.player-title');
+  document.querySelectorAll<HTMLElement>('.index [data-embed]').forEach((row) => {
+    row.addEventListener('click', () => {
+      if (!dialog || !iframe || !caption) return;
+      caption.textContent = row.dataset.title ?? '';
+      iframe.src = row.dataset.embed!;
+      dialog.showModal();
+    });
+  });
+  dialog?.querySelector('.close')?.addEventListener('click', () => dialog.close());
+  dialog?.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  dialog?.addEventListener('close', () => { if (iframe) iframe.src = 'about:blank'; });
+
+  // A still follows the cursor across each filmography row (mouse only).
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.querySelectorAll<HTMLElement>('.index .row').forEach((row) => {
+      row.addEventListener('pointermove', (e) => {
+        const r = row.getBoundingClientRect();
+        row.style.setProperty('--px', `${Math.min(e.clientX - r.left, r.width - 264)}px`);
+        row.style.setProperty('--py', `${e.clientY - r.top}px`);
+      });
+    });
+  }
+</script>
+
+<style>
+  /* Hero: same opening as /games, second chapter. */
+  .hero { padding: 72px 0 56px; }
+  .hero h1 { font-size: clamp(64px, 11vw, 136px); line-height: 0.92; letter-spacing: -0.015em; margin: 0; }
+  .hero h1 em { display: block; }
+  .kicker.thread { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
+  .kicker.thread::before { content: ''; height: 1.5px; width: max(40px, calc((100vw - 100%) / 2 + 40px)); margin-left: calc((100% - 100vw) / 2); background: var(--red); }
+  .role { font-family: var(--mono); font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink); margin: 22px 0 0; }
+
+  .empty { padding: 0 0 96px; display: grid; gap: 20px; justify-items: start; }
+  .empty p { font-family: var(--serif); font-size: 30px; color: var(--ink-soft); margin: 0; }
+
+  /* Placeholder frame: a dark gate with one pool of light, and grain. Used when a film has no still. */
+  .still { position: absolute; inset: 0; overflow: hidden; background:
+      radial-gradient(ellipse 55% 75% at var(--bx, 40%) var(--by, 30%), rgba(247, 244, 238, 0.30), transparent 70%),
+      linear-gradient(170deg, #1c1b19, #070707); }
+  .still::after { content: ''; position: absolute; inset: 0; opacity: 0.22; mix-blend-mode: overlay; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .still img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .gate { position: absolute; left: 14px; bottom: 10px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: rgba(247, 244, 238, 0.55); }
+
+  /* The screening room: the one dark band on the page, like the cinema in Act II. */
+  .room { background: #0A0A0A; color: #F7F4EE; padding: 72px 0; border-top: 1.5px solid var(--red); }
+  .room-inner { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+  .frame { position: relative; aspect-ratio: 2.39 / 1; background: #000; box-shadow: 0 0 0 1px rgba(247, 244, 238, 0.10), 0 30px 80px -30px rgba(200, 16, 46, 0.35); transition: aspect-ratio 0.5s ease; }
+  .frame.playing { aspect-ratio: 16 / 9; }
+  .frame.playing .still, .frame.playing .play { display: none; }
+  .frame :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .play { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; border: 0; background: var(--red); color: #F7F4EE; cursor: pointer; display: grid; place-items: center; transition: transform 0.25s ease, box-shadow 0.25s ease; box-shadow: 0 0 0 0 rgba(200, 16, 46, 0.5); }
+  .play svg { width: 30px; height: 30px; fill: currentColor; margin-left: 4px; }
+  .play:hover { transform: scale(1.06); box-shadow: 0 0 0 12px rgba(200, 16, 46, 0.18); }
+  .play:focus-visible { outline: 2px solid #F7F4EE; outline-offset: 4px; }
+  .lead-meta .kicker { color: var(--red); margin: 0 0 14px; }
+  .lead-meta h2 { color: #F7F4EE; font-size: clamp(40px, 4.6vw, 64px); line-height: 0.98; margin: 0; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .facts, .roles { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; margin: 16px 0 0; color: rgba(247, 244, 238, 0.62); }
+  .roles { margin-top: 6px; color: #F7F4EE; }
+  .lead-meta .logline { font-family: var(--serif); font-style: italic; font-size: 24px; line-height: 1.3; color: rgba(247, 244, 238, 0.86); margin: 22px 0 0; max-width: 34ch; }
+  .notes { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 6px; }
+  .notes li { font-size: 14px; color: rgba(247, 244, 238, 0.7); padding-left: 18px; position: relative; }
+  .notes li::before { content: ''; position: absolute; left: 0; top: 0.7em; width: 9px; height: 1.5px; background: var(--red); }
+  .btn.light { --fill: #F7F4EE; margin-top: 26px; color: #F7F4EE; border-color: rgba(247, 244, 238, 0.5); }
+  .btn.light:hover, .btn.light:focus-visible { color: #0A0A0A; }
+
+
+  /* Filmography: an index of rows; hovering one shows its still beside the cursor. */
+  .room + .section { border-top: 0; }
+  .index { list-style: none; padding: 0; margin: 0; border-bottom: 1px solid var(--line-strong); }
+  .index .row { border-top-color: var(--line-strong); }
+  .row .pill.live { font-family: var(--mono); }
+  .row { all: unset; box-sizing: border-box; position: relative; width: 100%; display: grid; grid-template-columns: 48px minmax(0, 1fr) 220px 170px 56px; gap: 20px; align-items: baseline; padding: 24px 0; border-top: 1px solid var(--line-strong); }
+  .row.live { cursor: pointer; }
+  .row.live:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
+  .n, .f, .r, .y { font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim); }
+  .y { text-align: right; color: var(--ink); }
+  .t { display: grid; gap: 6px; }
+  .title { font-family: var(--serif); font-size: clamp(28px, 3vw, 40px); line-height: 1.02; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; transition: color 0.2s ease; }
+  .line { color: var(--ink-soft); font-size: 15px; max-width: 56ch; }
+  .row:hover .title, .row:focus-visible .title { color: var(--red); }
+  .peek { display: none; position: absolute; left: 0; top: 0; width: 240px; aspect-ratio: 2.39 / 1; pointer-events: none; z-index: 3; opacity: 0;
+    transform: translate(calc(var(--px, 60%) + 24px), calc(var(--py, 0px) - 50%)) rotate(-1.5deg) scale(0.92);
+    transition: opacity 0.2s ease, transform 0.08s linear; box-shadow: 0 18px 40px -16px rgba(10, 10, 10, 0.45); }
+  @media (hover: hover) and (pointer: fine) {
+    .peek { display: block; }
+    .row:hover .peek { opacity: 1; transform: translate(calc(var(--px, 60%) + 24px), calc(var(--py, 0px) - 50%)) rotate(-1.5deg) scale(1); }
+  }
+
+  /* Writing: script pages on the paper. */
+  .pages { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+  .page { background: #FBF9F5; border: 1px solid var(--line-strong); padding: 30px 28px 24px; display: grid; gap: 12px; align-content: start; position: relative; transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease; }
+  .page::before { content: ''; position: absolute; left: 22px; top: 0; bottom: 0; width: 1px; background: rgba(200, 16, 46, 0.35); }
+  .page > * { margin: 0; padding-left: 14px; }
+  .page:hover { transform: translateY(-3px) rotate(-0.4deg); box-shadow: 0 16px 34px -20px rgba(10, 10, 10, 0.4); border-color: var(--ink); }
+  .form { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--red); }
+  .page h3 { font-size: 30px; line-height: 1.05; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .page .logline { font-family: 'Courier Prime', var(--mono); font-size: 15px; line-height: 1.55; color: var(--ink-soft); }
+  .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 8px !important; font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; }
+  .status { color: var(--ink-dim); }
+  .foot a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--red); }
+  .foot a:hover { color: var(--red); }
+
+  /* Player dialog for every film after the lead. */
+  .player { width: min(1100px, 94vw); padding: 0; border: 0; background: #0A0A0A; color: #F7F4EE; }
+  .player::backdrop { background: rgba(10, 10, 10, 0.86); }
+  .player-bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 16px; border-bottom: 1.5px solid var(--red); }
+  .player-title { font-family: var(--serif); font-size: 22px; margin: 0; }
+  .close { all: unset; cursor: pointer; font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(247, 244, 238, 0.75); }
+  .close:hover, .close:focus-visible { color: var(--red); }
+  .screen { position: relative; aspect-ratio: 16 / 9; }
+  .screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+  @media (max-width: 900px) {
+    .room-inner { grid-template-columns: 1fr; gap: 32px; }
+    .row { grid-template-columns: 36px minmax(0, 1fr) 48px; }
+    .f, .r { grid-column: 2; }
+    .f { margin-top: 4px; }
+    .y { grid-row: 1; grid-column: 3; }
+  }
+  @media (max-width: 720px) {
+    .hero { padding: 48px 0 40px; }
+    .room { padding: 48px 0; }
+    .frame { aspect-ratio: 16 / 9; }
+    .lead-meta .logline { font-size: 21px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .frame, .play, .title, .peek, .page { transition: none; }
+  }
+</style>

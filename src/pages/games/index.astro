@@ -1,0 +1,290 @@
+---
+import Page from '../../layouts/Page.astro';
+import LockedButton from '../../components/LockedButton.astro';
+import Logo from '../../components/Logo.astro';
+import GameCard from '../../components/GameCard.astro';
+import { profile, stats, shippedGames, experience, education, skills, otherSkills } from '../../data/resume.js';
+import { getProjects, getPosts, formatDate } from '../../lib/content.js';
+
+const projects = await getProjects();
+const posts = (await getPosts()).slice(0, 4);
+const playLink = (p) => p.data.links.find((l) => l.kind === 'play');
+const sourceLink = (p) => p.data.links.find((l) => l.kind === 'source');
+---
+
+<Page
+  title="Games — Anudeep Mareedu"
+  description="Game developer and Unity developer. Featured projects, shipped games, case studies and resume."
+  section="games"
+>
+  <!-- Intro -------------------------------------------------------------- -->
+  <section class="hero wrap">
+    <p class="kicker thread">01 — Games</p>
+    <h1>{profile.name.split(' ')[0]} <em>{profile.name.split(' ').slice(1).join(' ')}</em></h1>
+    <ul class="role">{profile.roles.map((r) => <li>{r}</li>)}</ul>
+    <p class="summary">{profile.summary}</p>
+    <div class="actions">
+      <a class="btn primary" href={profile.resumePdf} download>Download resume <span class="arrow down">↓</span></a>
+      <a class="btn" href={profile.links.github} target="_blank" rel="noopener"><Logo name="github" />GitHub</a>
+      <a class="btn" href={profile.links.linkedin} target="_blank" rel="noopener"><Logo name="linkedin" />LinkedIn</a>
+      <a class="btn email" href={profile.links.email} title="Copy my email address" data-copy-email>
+        <svg class="logo" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <g class="envelope"><rect x="2.5" y="5" width="19" height="14" /><path d="M3 6l9 7.5L21 6" /></g>
+          <path class="tick" d="M4 12.5l5.5 5.5L20.5 7" stroke-width="2.4" />
+        </svg>
+        <span class="label">Email</span>
+        <span class="visually-hidden" role="status"></span>
+      </a>
+    </div>
+    <dl class="stats">
+      {stats.map((s) => (
+        <div><dt>{s.label}</dt><dd>{s.value}</dd></div>
+      ))}
+    </dl>
+  </section>
+
+  <!-- Featured projects ------------------------------------------------- -->
+  <section class="section" id="projects" aria-labelledby="projects-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="projects-h">Featured projects</h2>
+        <span class="count">Case studies</span>
+      </div>
+
+      <div class="projects">
+        {projects.map((p, i) => (
+          <article class="project">
+            <GameCard
+              id={p.id}
+              title={p.data.title}
+              href={`/games/${p.id}`}
+              poster={(p.data.clip ?? p.data.video)?.replace(/\.mp4$/, '.jpg') ?? p.data.cover}
+              clip={p.data.clip ?? p.data.video}
+              eager={i === 0}
+            />
+            <div class="project-body">
+              <div class="project-meta">
+                <span class:list={['pill', { live: p.data.status === 'Released' }]}>{p.data.status}</span>
+                <span class="engine">{p.data.engine}</span>
+              </div>
+              <h3><a href={`/games/${p.id}`}>{p.data.title}</a></h3>
+              <p class="tagline">{p.data.tagline}</p>
+              <ul class="highlights">
+                {p.data.highlights.map((h) => <li>{h}</li>)}
+              </ul>
+              <ul class="chips">{p.data.tags.map((t) => <li>{t}</li>)}</ul>
+              <div class="project-links">
+                <a class="btn primary small" href={`/games/${p.id}`}>Case study <span class="arrow">→</span></a>
+                {playLink(p)?.locked && <LockedButton small label={playLink(p).label} />}
+                {playLink(p) && !playLink(p).locked && <a class="btn small" href={playLink(p).url} target="_blank" rel="noopener">{playLink(p).label}</a>}
+                {sourceLink(p) && <a class="btn small" href={sourceLink(p).url} target="_blank" rel="noopener">Source</a>}
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Shipped games ----------------------------------------------------- -->
+  <section class="section" id="shipped" aria-labelledby="shipped-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="shipped-h">Shipped games</h2>
+        <span class="count">{shippedGames.length} titles</span>
+      </div>
+      <ul class="shipped">
+        {shippedGames.map((g) => (
+          <li>
+            {g.url ? (
+              <a href={g.url} target="_blank" rel="noopener">
+                <span class="g-title">{g.title}</span>
+                {g.note && <span class="g-note">{g.note}</span>}
+                <span class="g-store">Google Play ↗</span>
+              </a>
+            ) : (
+              <div>
+                <span class="g-title">{g.title}</span>
+                {g.note && <span class="g-note">{g.note}</span>}
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Experience -------------------------------------------------------- -->
+  <section class="section" id="experience" aria-labelledby="exp-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="exp-h">Experience</h2>
+        <a class="count" href={profile.resumePdf} download>Resume PDF ↓</a>
+      </div>
+      <ol class="timeline">
+        {experience.map((job) => (
+          <li class="job">
+            <div class="job-when">
+              <p class="dates">{job.dates}</p>
+              <p class="place">{job.place}</p>
+            </div>
+            <div class="job-what">
+              <h3>{job.role}</h3>
+              <p class="company">{job.company}</p>
+              <ul>{job.points.map((pt) => <li>{pt}</li>)}</ul>
+            </div>
+          </li>
+        ))}
+        <li class="job">
+          <div class="job-when"><p class="dates">{education.dates}</p></div>
+          <div class="job-what">
+            <h3>{education.degree}</h3>
+            <p class="company">{education.school}</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Skills ------------------------------------------------------------ -->
+  <section class="section" id="skills" aria-labelledby="skills-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="skills-h">Skills</h2></div>
+      <dl class="skills">
+        {skills.map((s) => (
+          <div>
+            <dt>{s.group}</dt>
+            <dd><ul class="logos">{s.items.map(([logo, name]) => <li><Logo name={logo} size={34} /><span>{name}</span></li>)}</ul></dd>
+          </div>
+        ))}
+        <div>
+          <dt>Also</dt>
+          <dd class="also">{otherSkills.join(', ')}</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- Devlog ------------------------------------------------------------ -->
+  <section class="section" id="devlog" aria-labelledby="devlog-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="devlog-h">Devlog</h2>
+        {posts.length > 0 && <a class="count" href="/games/devlog">All posts →</a>}
+      </div>
+      {posts.length > 0 ? (
+        <ul class="posts">
+          {posts.map((post) => (
+            <li>
+              <a href={`/games/devlog/${post.id}`}>
+                <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+                <span class="post-title">{post.data.title}{post.data.draft && <span class="pill">Draft</span>}</span>
+                <span class="post-summary">{post.data.summary}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="empty">Notes from the projects above are on the way. Until then, the commit history of <a href="https://github.com/mk55a/VoxelCircuit" target="_blank" rel="noopener">Voxel Circuit</a> shows it growing feature by feature.</p>
+      )}
+    </div>
+  </section>
+</Page>
+
+<style>
+  /* Intro */
+  .hero { padding: 72px 0 64px; }
+  .hero { position: relative; }
+  .hero h1 { font-size: clamp(64px, 11vw, 136px); line-height: 1.02; letter-spacing: -0.015em; margin: 0; }
+  .hero h1 em { display: block; color: var(--ink); margin-top: 0.04em; } /* clear of the p above the d */
+  /* The red thread from the homepage runs in from the left edge to the kicker. */
+  .kicker.thread { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
+  .kicker.thread::before { content: ''; height: 1.5px; width: max(40px, calc((100vw - 100%) / 2 + 40px)); margin-left: calc((100% - 100vw) / 2); background: var(--red); }
+  .role { font-family: var(--mono); font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink); margin: 22px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 2px 0; }
+  .role li { white-space: nowrap; }
+  .role li:not(:last-child)::after { content: '·'; margin: 0 0.7em; color: var(--red); }
+  .summary { max-width: 62ch; font-family: var(--text); font-size: 22px; line-height: 1.5; color: var(--ink-soft); margin: 22px 0 0; text-wrap: pretty; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin: 44px 0 0; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .stats div { background: var(--bg); padding: 18px 20px; display: flex; flex-direction: column-reverse; gap: 2px; }
+  .stats dd { margin: 0; font-family: var(--serif); font-size: 44px; line-height: 1; }
+  .stats dt { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim); }
+
+  /* Projects */
+  .projects { display: grid; gap: 56px; }
+  .project { display: grid; grid-template-columns: 1.15fr 1fr; gap: 36px; align-items: center; }
+  .project:nth-child(even) :global(.game-card) { order: 2; }
+  .project-meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .engine { font-family: var(--mono); font-size: 12px; color: var(--ink-dim); letter-spacing: 0.04em; }
+  .project h3 { font-size: clamp(36px, 4vw, 48px); margin: 12px 0 6px; line-height: 1; }
+  .project h3 a { text-decoration: none; }
+  .project h3 a:hover { color: var(--red); }
+  .tagline { margin: 0; font-family: var(--text); font-size: 19px; line-height: 1.45; color: var(--ink-soft); }
+  .highlights { margin: 16px 0; padding-left: 1.1em; color: var(--ink-dim); font-size: 15px; }
+  .highlights li + li { margin-top: 4px; }
+  .highlights li::marker { color: var(--accent); }
+  .project-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+
+  /* Shipped */
+  .shipped { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .shipped li > * {
+    height: 100%; display: flex; flex-direction: column; gap: 6px; padding: 18px;
+    border: 1px solid var(--line-strong); border-radius: var(--radius); background: transparent; text-decoration: none;
+  }
+  .shipped a { transition: border-color 0.15s, background 0.15s; }
+  .shipped a:hover { border-color: var(--red); background: var(--surface); }
+  .shipped a:hover .g-title { color: var(--red); }
+  .g-title { font-family: var(--serif); font-size: 26px; line-height: 1.05; }
+  .g-note { color: var(--ink-dim); font-size: 14px; line-height: 1.45; }
+  .g-store { margin-top: auto; padding-top: 8px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+
+  /* Experience */
+  .timeline { list-style: none; padding: 0; margin: 0; }
+  .job { display: grid; grid-template-columns: 200px 1fr; gap: 32px; padding: 28px 0; border-top: 1px solid var(--line); }
+  .job:first-child { border-top: 0; padding-top: 0; }
+  .job-when p { margin: 0; }
+  .dates { font-family: var(--mono); font-size: 13px; letter-spacing: 0.04em; }
+  .place { color: var(--ink-dim); font-size: 14px; }
+  .job h3 { margin: 0; font-size: 28px; line-height: 1.15; }
+  .company { margin: 2px 0 0; color: var(--accent); }
+  .job ul { margin: 14px 0 0; padding-left: 1.1em; color: var(--ink-soft); font-size: 15.5px; max-width: 78ch; }
+  .job li + li { margin-top: 6px; }
+
+  /* Skills */
+  .skills { display: grid; margin: 0; }
+  .skills > div { display: grid; grid-template-columns: 200px 1fr; gap: 32px; padding: 26px 0; border-top: 1px solid var(--line); }
+  .skills > div:first-child { border-top: 0; padding-top: 0; }
+  .skills dt { font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim); }
+  .skills dd { margin: 0; }
+  .logos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 24px 12px; }
+  .logos li { display: grid; justify-items: center; align-content: start; gap: 10px; text-align: center; font-family: var(--mono); font-size: 11.5px; line-height: 1.3; color: var(--ink-dim); transition: color 0.2s; }
+  .logos li :global(.logo) { color: var(--ink); transition: color 0.2s, transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1); }
+  .logos li:hover { color: var(--ink); }
+  .logos li:hover :global(.logo) { color: var(--red); transform: translateY(-3px); }
+  .also { font-family: var(--text); font-size: 18px; color: var(--ink-soft); max-width: 60ch; }
+
+  /* Devlog */
+  .posts { list-style: none; padding: 0; margin: 0; }
+  .posts a { display: grid; grid-template-columns: 200px 1fr; column-gap: 32px; padding: 18px 0; border-top: 1px solid var(--line); text-decoration: none; }
+  .posts li:first-child a { border-top: 0; }
+  .posts time { font-family: var(--mono); font-size: 13px; color: var(--ink-dim); grid-row: span 2; padding-top: 3px; }
+  .post-title { font-family: var(--serif); font-size: 26px; line-height: 1.15; display: flex; align-items: center; gap: 10px; }
+  .posts a:hover .post-title { color: var(--red); }
+  .post-summary { color: var(--ink-dim); }
+  .empty { color: var(--ink-dim); max-width: 60ch; }
+  .empty a { color: var(--accent); }
+
+  @media (max-width: 860px) {
+    .project { grid-template-columns: 1fr; gap: 20px; }
+    .project:nth-child(even) :global(.game-card) { order: 0; }
+    .job, .skills > div, .posts a { grid-template-columns: 1fr; gap: 6px; }
+    .job { gap: 8px; }
+    .posts time { grid-row: auto; }
+  }
+  @media (max-width: 560px) {
+    .hero { padding: 48px 0 40px; }
+    .stats { grid-template-columns: 1fr; }
+    .summary { font-size: 19px; }
+    .logos { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
+  }
+</style>

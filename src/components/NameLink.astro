@@ -1,0 +1,41 @@
+---
+// The name, top left on every page: the way home. At rest it is just the name. Under the mouse a red thread
+// runs along beneath it and a caption says where it leads.
+interface Props { dot?: boolean; caption?: string }
+const { dot, caption = '← Home' } = Astro.props;
+---
+<a class:list={['name-link', { dotted: dot }]} href="/" aria-label={`Anudeep Mareedu, ${caption.replace(/^\W+/, '').toLowerCase()}`}>
+  {dot && <i aria-hidden="true"></i>}
+  <span>Anudeep Mareedu</span>
+  <svg viewBox="0 0 200 8" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M 0 4 C 22 1 40 7 68 4.5 S 112 1.5 138 4.5 S 178 6 200 3" /></svg>
+  <em aria-hidden="true">{caption}</em>
+</a>
+
+<style>
+  .name-link {
+    position: relative; display: inline-flex; align-items: center; gap: 10px; padding: 12px 0; margin: -12px 0;
+    font-family: var(--serif); font-size: 24px; color: inherit; text-decoration: none; white-space: nowrap; cursor: pointer;
+  }
+  span { transition: color 0.25s; }
+  i { width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+  svg { position: absolute; left: 0; bottom: 5px; width: 100%; height: 8px; overflow: visible; pointer-events: none; }
+  .dotted svg { left: 18px; width: calc(100% - 18px); }
+  path {
+    fill: none; stroke: var(--red); stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke;
+    stroke-dasharray: 1 1.1; stroke-dashoffset: 1.05; opacity: 0;
+    transition: stroke-dashoffset 0.3s ease-in, opacity 0s 0.3s;
+  }
+  em {
+    position: absolute; left: calc(100% + 14px); font: 400 11px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase;
+    opacity: 0; transform: translateX(-8px); transition: opacity 0.2s, transform 0.3s; pointer-events: none;
+  }
+  .name-link:hover span, .name-link:focus-visible span, .name-link:active span { color: var(--red); }
+  .name-link:hover path, .name-link:focus-visible path, .name-link:active path {
+    stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset 0.5s cubic-bezier(0.3, 0.7, 0.3, 1);
+  }
+  .name-link:hover em, .name-link:focus-visible em { opacity: 0.75; transform: none; transition-delay: 0.15s; }
+  @media (max-width: 860px), (hover: none) { em { display: none; } }
+  @media (max-width: 720px) { .name-link { font-size: 21px; } }
+  @media (max-width: 440px) { .name-link { font-size: 19px; } i { display: none; } .dotted svg { left: 0; width: 100%; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>

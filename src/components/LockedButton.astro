@@ -1,0 +1,9 @@
+---
+// A build that exists but isn't public yet: looks like its button, with a padlock, and goes nowhere.
+interface Props { label: string; small?: boolean }
+const { label, small } = Astro.props;
+---
+<span class:list={['btn', 'locked', { small }]} title="Not public yet">
+  <svg class="logo" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.5" y="7" width="11" height="7.5" /><path d="M5 7V4.8a3 3 0 0 1 6 0V7" /></svg>
+  {label}<span class="visually-hidden"> (locked, not public yet)</span>
+</span>

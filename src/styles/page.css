@@ -1,0 +1,179 @@
+/* Shared styles for the inside pages: Games, case studies, devlog, films.
+   Same world as the homepage's finale: bone paper, black serif, mono labels, one crimson thread. */
+
+@import '@fontsource/instrument-serif/400.css';
+@import '@fontsource/instrument-serif/400-italic.css';
+@import '@fontsource-variable/instrument-sans';
+@import '@fontsource-variable/newsreader';
+@import '@fontsource/ibm-plex-mono/400.css';
+
+html:root {
+  --bg: #F7F4EE;          /* bone */
+  --paper: #ECE7DC;
+  --surface: #EFEBE3;
+  --surface-2: #E6E1D6;
+  --ink: #0A0A0A;
+  --ink-soft: #3A3936;    /* graphite: body copy */
+  --ink-dim: #6F6B63;     /* labels, meta */
+  --line: rgba(10, 10, 10, 0.12);
+  --line-strong: rgba(10, 10, 10, 0.32);
+  --ui: var(--ink);       /* header tabs */
+  --ui-inv: var(--bg);
+  --red: #C8102E;
+  --accent: var(--red);
+  --accent-ink: #F7F4EE;
+  --serif: 'Instrument Serif', Georgia, serif;
+  --sans: 'Instrument Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --text: 'Newsreader Variable', Georgia, serif; /* intro and taglines */
+  --mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+  --radius: 2px;
+  --wrap: 1120px;
+}
+
+html, body { background: var(--bg); color: var(--ink); font-family: var(--sans); }
+body { font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--red); color: var(--bg); }
+img, video { max-width: 100%; display: block; }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 400; }
+h1 em, h2 em { color: var(--red); }
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.wrap { width: min(var(--wrap), 100% - 40px); margin-inline: auto; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 12px; top: 12px; z-index: 20; background: var(--ink); color: var(--bg); padding: 8px 12px; }
+
+.kicker {
+  font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--red); margin: 0 0 10px;
+}
+
+/* --- Nav: the thread runs under it ----------------------------------------- */
+.site-nav {
+  position: sticky; top: 0; z-index: 10;
+  background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px);
+  border-bottom: 1.5px solid var(--red);
+}
+.nav-inner { display: flex; align-items: center; justify-content: space-between; height: 72px; gap: 16px; }
+.site-nav nav { display: flex; align-items: center; gap: 10px; }
+
+/* --- Buttons and chips ---------------------------------------------------- */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 16px; border-radius: var(--radius); text-decoration: none;
+  font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.1em; text-transform: uppercase; line-height: 1.2;
+  border: 1px solid var(--ink); color: var(--ink); background: transparent;
+  position: relative; isolation: isolate; overflow: hidden; --fill: var(--ink);
+  translate: var(--mx, 0) var(--my, 0);
+  transition: border-color 0.25s, color 0.25s, scale 0.15s;
+}
+/* The hover colour floods in from where the cursor entered (--fx, --fy: see lib/buttons.js). */
+.btn::before {
+  content: ''; position: absolute; z-index: -1; left: var(--fx, 50%); top: var(--fy, 50%); width: 250%; aspect-ratio: 1;
+  border-radius: 50%; background: var(--fill); translate: -50% -50%; scale: 0; transition: scale 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.btn:hover::before, .btn:focus-visible::before { scale: 1; }
+.btn:hover, .btn:focus-visible { color: var(--bg); }
+.btn:active { scale: 0.96; }
+.btn .logo { flex: none; margin: -2px 0; }
+.btn .logo, .btn .arrow { translate: calc(var(--mx, 0px) * 0.35) calc(var(--my, 0px) * 0.35); }
+/* Email: the envelope turns into a tick once the address is copied. */
+.btn .tick { stroke-dasharray: 26; stroke-dashoffset: 26; transition: stroke-dashoffset 0.3s; }
+.btn .envelope { transition: opacity 0.15s; }
+.btn .label { min-width: 6ch; }
+.btn.copied .envelope { opacity: 0; }
+.btn.copied .tick { stroke-dashoffset: 0; }
+.btn.primary { --fill: #A00D25; background: var(--red); border-color: var(--red); color: var(--accent-ink); }
+.btn.primary:hover, .btn.primary:focus-visible { border-color: #A00D25; color: var(--accent-ink); }
+.btn.small { padding: 8px 12px; font-size: 11.5px; }
+.btn .arrow { transition: transform 0.15s; }
+.btn:hover .arrow { transform: translateX(3px); }
+.btn:hover .arrow.down { transform: translateY(3px); }
+@media (prefers-reduced-motion: reduce) { .btn, .btn::before, .btn * { transition: none !important; } }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; list-style: none; }
+.chips li {
+  font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.04em;
+  padding: 3px 9px; border-radius: var(--radius); color: var(--ink-soft);
+  border: 1px solid var(--line-strong);
+}
+.pill {
+  display: inline-block; font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 3px 8px; border-radius: var(--radius); border: 1px solid var(--line-strong); color: var(--ink-dim);
+}
+.pill.live { color: var(--red); border-color: var(--red); }
+
+/* Locked: a build that isn't public yet. */
+.btn.locked { border-style: dashed; border-color: var(--line-strong); color: var(--ink-dim); cursor: not-allowed; }
+.btn.locked::before { display: none; }
+.btn.locked:hover { color: var(--ink-dim); }
+.btn.locked:active { scale: none; }
+
+/* --- Sections ------------------------------------------------------------- */
+.section { padding: 80px 0; border-top: 1px solid var(--line); }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 36px; }
+.section-head h2 { font-size: clamp(36px, 4.6vw, 56px); line-height: 1; margin: 0; letter-spacing: -0.01em; }
+.section-head .count { font-family: var(--mono); font-size: 12px; color: var(--ink-dim); letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; }
+.section-head a.count:hover { color: var(--red); }
+
+/* --- Footer: the thread ends here, at the email ----------------------------- */
+.site-footer { border-top: 1.5px solid var(--red); padding: 56px 0 72px; background: var(--paper); }
+.footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 24px; }
+.footer-mail { font-family: var(--serif); font-size: clamp(28px, 4vw, 44px); text-decoration: none; background: linear-gradient(var(--red), var(--red)) 0 100% / 0 1.5px no-repeat; transition: background-size 0.3s; }
+.footer-mail:hover { background-size: 100% 1.5px; }
+.footer-links { list-style: none; display: flex; flex-wrap: wrap; gap: 18px; margin: 0; padding: 0; }
+.footer-links a { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-dim); text-decoration: none; }
+.footer-links a:hover { color: var(--red); }
+
+/* --- Media ---------------------------------------------------------------- */
+.media-frame {
+  position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius);
+  background: var(--surface-2); border: 1px solid var(--line);
+}
+.media-frame img, .media-frame video { width: 100%; height: 100%; object-fit: cover; }
+.media-frame.contain img, .media-frame.contain video { object-fit: contain; }
+
+/* --- Long-form text (case studies, devlog) -------------------------------- */
+.prose { font-size: 17px; min-width: 0; }
+.prose > :where(p, ul, ol, h2, h3, h4, blockquote, table) { max-width: 72ch; }
+.prose > * + * { margin-top: 1.1em; }
+.prose h2 { font-size: 34px; line-height: 1.1; margin-top: 2em; }
+.prose h3 { font-size: 25px; line-height: 1.2; margin-top: 1.7em; }
+.prose p, .prose li { color: var(--ink-soft); }
+.prose strong { color: var(--ink); }
+.prose a { color: var(--red); text-underline-offset: 3px; }
+.prose code {
+  font-family: var(--mono); font-size: 0.86em; background: var(--surface);
+  padding: 2px 6px; border-radius: var(--radius); border: 1px solid var(--line);
+}
+.prose pre { background: var(--ink); color: var(--bg); padding: 16px 18px; overflow-x: auto; border-radius: var(--radius); }
+.prose pre code { background: none; border: 0; padding: 0; color: inherit; }
+.prose blockquote { margin-left: 0; padding-left: 18px; border-left: 1.5px solid var(--red); font-family: var(--serif); font-size: 22px; color: var(--ink); }
+.prose ul { padding-left: 1.2em; }
+.prose li::marker { color: var(--red); }
+.prose li + li { margin-top: 0.4em; }
+.prose table { width: 100%; border-collapse: collapse; font-size: 15px; display: block; overflow-x: auto; }
+.prose th, .prose td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.prose th { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-dim); font-weight: 500; }
+.prose figure { margin: 2em 0; }
+.prose figure img, .prose figure video {
+  width: 100%; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface-2);
+}
+.prose figcaption { font-family: var(--mono); font-size: 12px; letter-spacing: 0.04em; color: var(--ink-dim); margin-top: 8px; }
+
+.prose .clips, .prose .shots { display: grid; gap: 16px; margin: 2em 0; }
+.prose .clips { grid-template-columns: repeat(2, 1fr); }
+.prose .shots { grid-template-columns: repeat(auto-fit, minmax(160px, 220px)); }
+.prose .clips figure, .prose .shots figure { margin: 0; }
+.prose .shots img { aspect-ratio: 375 / 812; object-fit: cover; }
+
+@media (max-width: 720px) {
+  .section { padding: 60px 0; }
+  .prose .clips { grid-template-columns: 1fr; }
+  .prose .shots { grid-template-columns: repeat(2, 1fr); }
+  .site-nav nav { gap: 5px; }
+}
+
+@media (max-width: 440px) {
+  .nav-inner { gap: 8px; }
+}

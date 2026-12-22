@@ -1,0 +1,141 @@
+---
+// A game's title card on /games: the still frame under a logo made for that game.
+// Hover (or, on touch screens, scrolling it into view) fades the logo and plays the clip.
+import '@fontsource-variable/inter'; // the Voxel Circuit logo
+interface Props {
+  id: string;
+  title: string;
+  href: string;
+  poster: string;
+  clip?: string;
+  eager?: boolean;
+}
+const { id, title, href, poster, clip, eager } = Astro.props;
+const words = title.split(' ');
+---
+
+<a class:list={['game-card', `logo-${id}`]} href={href} tabindex="-1" aria-hidden="true" data-clip={clip}>
+  <img class="still" src={poster} alt="" loading={eager ? 'eager' : 'lazy'} />
+  {clip && <video muted loop playsinline preload="none"></video>}
+  <span class="veil"></span>
+
+  <span class="logo">
+    {id === 'voxel-circuit' && (
+      <span class="vc">
+        <span class="vc-ring" aria-hidden="true"></span>
+        <span class="vc-word">VOXEL</span>
+        <span class="vc-word sub">CIRCUIT</span>
+      </span>
+    )}
+    {id === 'trap-the-cat' && (
+      <span class="tc">
+        <svg class="tc-mark" viewBox="0 0 60 66" aria-hidden="true">
+          <path d="M30 3 57 18.5v29L30 63 3 47.5v-29Z" fill="none" stroke="currentColor" stroke-width="2.5" />
+          <path d="M19 41V25l6 6h10l6-6v16q-11 8-22 0Z" fill="currentColor" />
+          <circle cx="26" cy="36" r="1.6" fill="#0A0A0A" /><circle cx="34" cy="36" r="1.6" fill="#0A0A0A" />
+        </svg>
+        <span class="tc-word">Trap <i>the</i> Cat</span>
+      </span>
+    )}
+    {id === 'pulse-router' && (
+      <span class="pr">
+        <svg class="pr-trace" viewBox="0 0 220 40" aria-hidden="true">
+          <path d="M6 28h44l12-16h40l12 16h50l12-16h36" fill="none" stroke="currentColor" stroke-width="2" pathLength="1" />
+          <circle cx="6" cy="28" r="5" fill="none" stroke="currentColor" stroke-width="2" />
+          <rect x="204" y="5" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" />
+          <circle class="pr-dot" r="3.5" fill="#C8102E" />
+        </svg>
+        <span class="pr-word">PULSE<span>_</span>ROUTER</span>
+      </span>
+    )}
+    {!['voxel-circuit', 'trap-the-cat', 'pulse-router'].includes(id) && (
+      <span class="gen">{words.join(' ')}</span>
+    )}
+  </span>
+
+  <span class="hint" aria-hidden="true">{clip ? '▶ Gameplay' : 'View'}</span>
+</a>
+
+<style>
+  .game-card {
+    position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: #0A0A0A;
+    border: 1px solid var(--line); border-radius: var(--radius); color: #F7F4EE; text-decoration: none;
+  }
+  .still, video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .still { filter: grayscale(0.85) contrast(1.05) brightness(0.62); transform: scale(1.04); transition: filter 0.5s ease, transform 0.8s ease, opacity 0.4s ease; }
+  video { opacity: 0; transition: opacity 0.35s ease; }
+  .veil { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 55%, rgba(10, 10, 10, 0.15), rgba(10, 10, 10, 0.65)); transition: opacity 0.4s ease; }
+  .logo { position: absolute; inset: 0; display: grid; place-items: center; transition: opacity 0.35s ease, transform 0.5s ease; }
+  .hint { position: absolute; left: 14px; bottom: 12px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(247, 244, 238, 0.7); transition: opacity 0.3s ease; }
+  .game-card::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--red); transform: scaleX(0); transform-origin: left; transition: transform 0.5s ease; }
+
+  .game-card.playing video { opacity: 1; }
+  .game-card.playing .logo { opacity: 0; transform: scale(1.06); }
+  .game-card.playing .veil, .game-card.playing .hint { opacity: 0; }
+  .game-card.playing::after { transform: scaleX(1); }
+  .logo-pulse-router .still { filter: grayscale(0.9) brightness(0.38) blur(1.5px); }
+  .game-card:not([data-clip]):hover .still { filter: none; transform: scale(1); }
+
+  /* Voxel Circuit: heavy stepped capitals, like stacked cubes, inside an orbit ring. */
+  .vc { position: relative; display: grid; justify-items: center; line-height: 0.82; }
+  .vc-word { font-family: 'Inter Variable', var(--sans); font-weight: 900; font-size: clamp(40px, 6.2vw, 78px); letter-spacing: 0.02em;
+    text-shadow: 3px 3px 0 #C8102E, 6px 6px 0 rgba(10, 10, 10, 0.9); }
+  .vc-word.sub { font-size: clamp(20px, 3.1vw, 39px); letter-spacing: 0.42em; margin: 10px 0 0 0.42em; text-shadow: 2px 2px 0 rgba(10, 10, 10, 0.9); }
+  .vc-ring { position: absolute; left: 50%; top: 50%; width: 150%; aspect-ratio: 3.2 / 1; border: 1.5px solid rgba(247, 244, 238, 0.55); border-radius: 50%; transform: translate(-50%, -50%) rotate(-8deg); }
+
+  /* Trap the Cat: a hex tile with the cat inside, and a serif title. */
+  .tc { display: flex; align-items: center; gap: 18px; }
+  .tc-mark { width: clamp(52px, 6vw, 72px); color: #F7F4EE; }
+  .tc-mark path:first-child { stroke: #C8102E; }
+  .tc-word { font-family: var(--serif); font-size: clamp(44px, 6.4vw, 80px); line-height: 1; letter-spacing: -0.01em; }
+  .tc-word i { font-style: italic; color: #C8102E; }
+
+  /* Pulse Router: a circuit trace with a pulse running along it, over a terminal wordmark. */
+  .pr { display: grid; justify-items: center; gap: 12px; }
+  .pr-trace { width: clamp(170px, 22vw, 250px); color: rgba(247, 244, 238, 0.85); overflow: visible; }
+  .pr-dot { offset-path: path('M6 28h44l12-16h40l12 16h50l12-16h36'); animation: pulse-run 2.4s linear infinite; }
+  @keyframes pulse-run { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+  .pr-word { font-family: var(--mono); font-size: clamp(26px, 3.8vw, 46px); letter-spacing: 0.16em; }
+  .pr-word span { color: #C8102E; }
+
+  .gen { font-family: var(--serif); font-size: clamp(40px, 6vw, 72px); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pr-dot { animation: none; }
+    .still, video, .logo { transition: none; }
+  }
+</style>
+
+<script>
+  // Mouse: play while hovered. Touch: play while the card is mostly on screen.
+  const cards = document.querySelectorAll<HTMLElement>('.game-card[data-clip]');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hover = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  const play = (card: HTMLElement) => {
+    const v = card.querySelector('video');
+    if (!v) return;
+    if (!v.src) v.src = card.dataset.clip!;
+    v.play().then(() => card.classList.add('playing')).catch(() => {});
+  };
+  const stop = (card: HTMLElement) => {
+    card.classList.remove('playing');
+    card.querySelector('video')?.pause();
+  };
+
+  if (!reduce) {
+    if (hover) {
+      cards.forEach((card) => {
+        const host = card.closest('article') ?? card;
+        host.addEventListener('pointerenter', () => play(card));
+        host.addEventListener('pointerleave', () => stop(card));
+      });
+    } else {
+      const io = new IntersectionObserver(
+        (entries) => entries.forEach((e) => (e.isIntersecting ? play(e.target as HTMLElement) : stop(e.target as HTMLElement))),
+        { threshold: 0.6 },
+      );
+      cards.forEach((c) => io.observe(c));
+    }
+  }
+</script>

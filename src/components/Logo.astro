@@ -1,0 +1,9 @@
+---
+// A one-colour brand logo, drawn in the text colour. Shapes live in src/data/logos.json
+// (from Simple Icons and Devicon). Decorative: always put the name next to it as text.
+import logos from '../data/logos.json';
+interface Props { name: keyof typeof logos; size?: number }
+const { name, size = 18 } = Astro.props;
+const logo = logos[name];
+---
+<svg class="logo" width={size} height={size} viewBox={logo.box} fill="currentColor" aria-hidden="true" set:html={logo.body} />

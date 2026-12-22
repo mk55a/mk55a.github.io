@@ -1,0 +1,61 @@
+---
+// One hand-drawn storyboard panel (360 × 300 units). Every stroke has pathLength="1"
+// so Act I can draw it in with stroke-dashoffset; the same drawing is reused as a symbol in Act II.
+interface Props {
+  kind: 'wide' | 'lamp' | 'camera';
+}
+const { kind } = Astro.props;
+---
+
+{kind === 'wide' && (
+  <g fill="none" stroke="currentColor" stroke-linecap="round" filter="url(#rough)">
+    <rect pathLength="1" x="4" y="4" width="352" height="292" stroke-width="3" />
+    <path pathLength="1" d="M12 192 C 90 187, 210 196, 348 189" stroke-width="2.4" />
+    <path pathLength="1" d="M180 192 L 58 296" stroke-width="2" />
+    <path pathLength="1" d="M180 192 L 302 296" stroke-width="2" />
+    <circle pathLength="1" cx="282" cy="72" r="24" stroke-width="2" />
+    <path pathLength="1" d="M262 70 l 40 0" stroke-width="1" />
+    <path pathLength="1" d="M265 80 l 34 0" stroke-width="1" />
+    <path pathLength="1" d="M24 40 l 30 -22" stroke-width="1" opacity="0.7" />
+    <path pathLength="1" d="M40 52 l 40 -30" stroke-width="1" opacity="0.7" />
+    <path pathLength="1" d="M60 60 l 44 -32" stroke-width="1" opacity="0.7" />
+    <path pathLength="1" d="M86 64 l 40 -30" stroke-width="1" opacity="0.7" />
+    <circle pathLength="1" cx="178" cy="155" r="4.5" stroke-width="2" />
+    <path pathLength="1" d="M178 160 l 0 22 M178 166 l -5 10 M178 166 l 6 9 M178 182 l -4 10 M178 182 l 4 10" stroke-width="2.2" />
+  </g>
+)}
+
+{kind === 'lamp' && (
+  <>
+    <g fill="none" stroke="currentColor" stroke-linecap="round" filter="url(#rough)">
+      <rect pathLength="1" x="4" y="4" width="352" height="292" stroke-width="3" />
+      <path pathLength="1" d="M20 290 L 340 290" stroke-width="2" />
+      <path pathLength="1" d="M236 292 L 236 58 Q 236 44 222 44 L 186 44" stroke-width="3" />
+      <path pathLength="1" d="M172 44 l 28 0 l -6 14 l -16 0 z" stroke-width="2" />
+      <path pathLength="1" d="M186 60 L 110 288" stroke-width="1" opacity="0.55" />
+      <path pathLength="1" d="M186 60 L 140 288" stroke-width="1" opacity="0.55" />
+      <path pathLength="1" d="M186 60 L 168 288" stroke-width="1" opacity="0.55" />
+      <path pathLength="1" d="M186 60 L 200 288" stroke-width="1" opacity="0.55" />
+      <path pathLength="1" d="M186 60 L 232 288" stroke-width="1" opacity="0.55" />
+      <path pathLength="1" d="M186 60 L 262 288" stroke-width="1" opacity="0.55" />
+    </g>
+    <path class="ink-fill" d="M170 180 c -10 0 -14 10 -13 22 l 3 34 l -6 52 l 12 0 l 4 -40 l 4 40 l 12 0 l -5 -52 l 3 -34 c 1 -12 -3 -22 -14 -22 z M170 160 a 11 11 0 1 0 0.1 0" fill="currentColor" filter="url(#rough)" />
+  </>
+)}
+
+{kind === 'camera' && (
+  <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" filter="url(#rough)">
+    <rect pathLength="1" x="4" y="4" width="352" height="292" stroke-width="3" />
+    <path pathLength="1" d="M188 174 L 118 290" stroke-width="2.4" />
+    <path pathLength="1" d="M188 174 L 188 290" stroke-width="2.4" />
+    <path pathLength="1" d="M188 174 L 258 290" stroke-width="2.4" />
+    <rect pathLength="1" x="130" y="116" width="114" height="58" stroke-width="2.6" />
+    <path pathLength="1" d="M130 132 l -34 -8 l 0 42 l 34 -8" stroke-width="2.4" />
+    <circle pathLength="1" cx="158" cy="90" r="26" stroke-width="2.4" />
+    <circle pathLength="1" cx="216" cy="90" r="26" stroke-width="2.4" />
+    <circle pathLength="1" cx="158" cy="90" r="5" stroke-width="2" />
+    <circle pathLength="1" cx="216" cy="90" r="5" stroke-width="2" />
+    <path pathLength="1" d="M144 128 l 20 0" stroke-width="1" />
+    <path pathLength="1" d="M144 138 l 30 0" stroke-width="1" />
+  </g>
+)}

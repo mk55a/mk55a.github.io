@@ -1,0 +1,35 @@
+---
+import { render } from 'astro:content';
+import Page from '../../../layouts/Page.astro';
+import { getPosts, formatDate } from '../../../lib/content.js';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+
+<Page title={`${post.data.title} — Devlog — Anudeep Mareedu`} description={post.data.summary} section="games">
+  <article class="wrap post">
+    <a class="back" href="/games/devlog">← Devlog</a>
+    <header>
+      <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+      {post.data.draft && <span class="pill">Draft — only visible in dev</span>}
+      <h1>{post.data.title}</h1>
+      <p class="summary">{post.data.summary}</p>
+    </header>
+    <div class="prose"><Content /></div>
+  </article>
+</Page>
+
+<style>
+  .post { padding: 48px 0 24px; max-width: 760px; }
+  .back { font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim); text-decoration: none; }
+  header { margin: 22px 0 36px; }
+  time { font-family: var(--mono); font-size: 13px; color: var(--ink-dim); margin-right: 10px; }
+  h1 { font-size: clamp(44px, 7vw, 80px); line-height: 1; margin: 12px 0 0; }
+  .summary { font-size: 19px; color: var(--ink-soft); margin: 14px 0 0; }
+</style>

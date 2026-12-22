@@ -1,0 +1,59 @@
+---
+// Act I · Ink — the writer. A page of script types itself; on its last line a red thread crawls in from off the page.
+// Leaving: the lamp goes out and only the thread stays lit (a match cut into Act II, where it becomes film leader).
+import { THREAD_INK } from '../../thread/paths.js';
+
+// kind sets screenplay indents: heading/action at the margin, character cue, parenthetical and dialogue indented.
+// thread: the red thread crawls in once this line is typed.
+const script = [
+  { kind: 'trans', y: 120, text: 'FADE IN:' },
+  { kind: 'heading', y: 168, text: 'INT. A BLANK PAGE — NIGHT' },
+  { kind: 'action', y: 222, text: 'ANUDEEP MAREEDU stares dreamily' },
+  { kind: 'action', y: 252, text: 'at a blank page.' },
+  { kind: 'action', y: 282, text: 'The page stares back. Neither blinks.', pause: 500 },
+  { kind: 'char', y: 334, text: 'ANUDEEP' },
+  { kind: 'paren', y: 362, text: '(to no one)' },
+  { kind: 'dia', y: 390, text: 'First it was films. Then it was games.' },
+  { kind: 'dia', y: 418, text: 'Took me years to notice' },
+  { kind: 'dia', y: 446, text: 'they were the same thing.' },
+  { kind: 'paren', y: 474, text: '(beat)', pause: 600 },
+  { kind: 'dia', y: 502, text: 'Stories. Some you read. Some you watch.' },
+  { kind: 'dia', y: 530, text: 'Some you get to control.', pause: 500 },
+  { kind: 'paren', y: 558, text: '(to you)' },
+  { kind: 'dia', y: 586, text: 'This one’s yours.', pause: 600 },
+  { kind: 'action', y: 636, text: 'Somewhere off the page, a red thread' },
+  { kind: 'action', y: 666, text: 'starts to move.', thread: true },
+  { kind: 'cut', y: 712, text: 'CUT TO:', pause: 900 },
+] as const;
+const indent = { trans: 210, heading: 210, action: 210, char: 640, paren: 560, dia: 470, cut: 1390 };
+---
+
+<section class="act act-ink" data-act="ink" aria-label="Act one: ink">
+  <svg class="act-svg" viewBox="0 0 1600 900" data-portrait="0 -150 900 1950" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    <rect x="-2000" y="-2000" width="5600" height="4900" fill="#ECE7DC" />
+    <rect x="-2000" y="-2000" width="5600" height="4900" filter="url(#fibres)" />
+    <path class="margin" d="M 150 -2000 L 150 2900" stroke="#C9A9A2" stroke-width="1.2" />
+
+    <g class="type-script script" fill="#1a1a1a">
+      {script.map((l) => (
+        <text x={indent[l.kind]} y={l.y} text-anchor={l.kind === 'cut' ? 'end' : undefined} data-line={l.text}
+          data-pause={'pause' in l ? l.pause : undefined} data-thread={'thread' in l ? '' : undefined} class={`k-${l.kind}`}></text>
+      ))}
+    </g>
+
+    <g class="act-title">
+      <text x="70" y="852" class="t-act" fill="#0A0A0A">I.</text>
+      <text x="150" y="852" class="t-act t-italic" fill="#0A0A0A">Ink</text>
+    </g>
+
+    <!-- the lamp goes out: everything but the thread falls into the dark -->
+    <rect class="lamp" x="-2000" y="-2000" width="5600" height="4900" fill="#0A0A0A" />
+
+    <!-- the red thread, crawling in from off the page; Act II's film leader starts from exactly this shape -->
+    <g class="thread-g">
+      <path id="ink-thread" d={THREAD_INK} fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round" filter="url(#rough)" />
+    </g>
+    <rect x="-2000" y="-2000" width="5600" height="4900" filter="url(#grain)" pointer-events="none" />
+  </svg>
+  <canvas class="ink-canvas" aria-hidden="true"></canvas>
+</section>

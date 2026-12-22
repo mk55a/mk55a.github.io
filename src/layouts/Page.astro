@@ -1,0 +1,81 @@
+---
+// Layout for the plain, fast pages (Games, case studies, devlog). No WebGL here:
+// these are the pages a recruiter opens from the resume link.
+import Base from './Base.astro';
+import { profile } from '../data/resume.js';
+import NameLink from '../components/NameLink.astro';
+import NavTabs from '../components/NavTabs.astro';
+import '../styles/page.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  section?: 'games' | 'films';
+}
+const { title, description, section } = Astro.props;
+---
+
+<Base title={title} description={description}>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-nav">
+    <div class="wrap nav-inner">
+      <NameLink dot />
+      <nav aria-label="Main">
+        <NavTabs section={section} />
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <slot />
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <p class="kicker">Get in touch</p>
+        <a class="footer-mail" href={profile.links.email}>{profile.links.email.replace('mailto:', '')}</a>
+      </div>
+      <ul class="footer-links">
+        <li><a href={profile.links.github} rel="noopener" target="_blank">GitHub</a></li>
+        <li><a href={profile.links.linkedin} rel="noopener" target="_blank">LinkedIn</a></li>
+        <li><a href={profile.links.itch} rel="noopener" target="_blank">itch.io</a></li>
+        <li><a href={profile.resumePdf} download>Resume (PDF)</a></li>
+      </ul>
+    </div>
+  </footer>
+</Base>
+
+<script>
+  import '../lib/buttons.js';
+
+  // Videos load and play only while on screen; a page full of clips stays light.
+  // <video data-src> (lazy source) or <video data-autoplay> (has src, play when visible).
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const videos = document.querySelectorAll<HTMLVideoElement>('video[data-src], video[data-autoplay]');
+
+  if (reduce) {
+    videos.forEach((v) => {
+      if (v.dataset.src) v.src = v.dataset.src;
+      v.preload = 'none';
+      v.controls = true;
+    });
+  } else {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) {
+          const v = target as HTMLVideoElement;
+          if (isIntersecting) {
+            if (v.dataset.src && !v.src) v.src = v.dataset.src;
+            v.muted = true;
+            v.play().catch(() => {});
+          } else {
+            v.pause();
+          }
+        }
+      },
+      { rootMargin: '200px 0px' },
+    );
+    videos.forEach((v) => io.observe(v));
+  }
+</script>

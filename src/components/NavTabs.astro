@@ -1,0 +1,12 @@
+---
+// The site's main navigation, the same on the homepage and the inside pages.
+// Solid blocks with a red wipe on hover: they go somewhere, so they look unlike the outlined, magnetic
+// buttons, which do something. Resume is a download, so it is outlined. Colours: --ui and --ui-inv.
+import { profile } from '../data/resume.js';
+import '../styles/nav-tabs.css';
+interface Props { section?: 'games' | 'films' }
+const { section } = Astro.props;
+---
+<a class="nav-tab" href="/games" aria-current={section === 'games' ? 'page' : undefined}>Games</a>
+<a class="nav-tab" href="/films" aria-current={section === 'films' ? 'page' : undefined}>Films</a>
+<a class="nav-tab line" href={profile.resumePdf} download>Resume <span aria-hidden="true">↓</span></a>
