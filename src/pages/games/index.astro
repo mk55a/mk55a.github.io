@@ -189,6 +189,21 @@ const sourceLink = (p) => p.data.links.find((l) => l.kind === 'source');
       )}
     </div>
   </section>
+
+  <!-- Older reel -------------------------------------------------------- -->
+  <section class="section" id="reel" aria-labelledby="reel-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="reel-h">Older reel</h2>
+        <span class="count">2021</span>
+      </div>
+      <a class="reel" href="https://youtu.be/RsLwHz1up_Q" target="_blank" rel="noopener" aria-label="Watch my older portfolio reel, from 2021, on YouTube">
+        <img src="/media/reel/older-reel.jpg" width="960" height="540" alt="" loading="lazy" />
+        <span class="reel-play" aria-hidden="true"><svg width="26%" viewBox="0 0 16 18" fill="currentColor"><path d="M1 0l15 9-15 9z" /></svg></span>
+      </a>
+      <p class="reel-note">Where it started: my 2021 portfolio, on YouTube ↗</p>
+    </div>
+  </section>
 </Page>
 
 <style>
@@ -273,6 +288,15 @@ const sourceLink = (p) => p.data.links.find((l) => l.kind === 'source');
   .post-summary { color: var(--ink-dim); }
   .empty { color: var(--ink-dim); max-width: 60ch; }
   .empty a { color: var(--accent); }
+
+  /* Older reel */
+  .reel { position: relative; display: block; max-width: 560px; overflow: hidden; border-radius: var(--radius); background: #000; }
+  .reel img { display: block; width: 100%; height: auto; opacity: 0.85; transition: opacity 0.3s, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .reel:hover img, .reel:focus-visible img { opacity: 1; transform: scale(1.03); }
+  .reel-play { position: absolute; left: 50%; bottom: 7%; translate: -50% 0; display: grid; place-items: center; width: 13%; aspect-ratio: 3 / 2; border-radius: var(--radius); background: var(--red); color: #F7F4EE; transition: scale 0.25s cubic-bezier(0.3, 1.6, 0.5, 1); }
+  .reel:hover .reel-play, .reel:focus-visible .reel-play { scale: 1.12; }
+  .reel-note { margin: 12px 0 0; font-family: var(--mono); font-size: 12px; letter-spacing: 0.04em; color: var(--ink-dim); }
+  @media (prefers-reduced-motion: reduce) { .reel img, .reel-play { transition: none; } }
 
   @media (max-width: 860px) {
     .project { grid-template-columns: 1fr; gap: 20px; }
