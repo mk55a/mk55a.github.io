@@ -2,8 +2,9 @@
 // A one-colour brand logo, drawn in the text colour. Shapes live in src/data/logos.json
 // (from Simple Icons and Devicon). Decorative: always put the name next to it as text.
 import logos from '../data/logos.json';
-interface Props { name: keyof typeof logos; size?: number }
-const { name, size = 18 } = Astro.props;
-const logo = logos[name];
+// flush: take out the blank space some logos carry on their left, so a column of them lines up with text.
+interface Props { name: keyof typeof logos; size?: number; flush?: boolean }
+const { name, size = 18, flush } = Astro.props;
+const logo: { box: string; body: string; left?: number } = logos[name];
 ---
-<svg class="logo" width={size} height={size} viewBox={logo.box} fill="currentColor" aria-hidden="true" set:html={logo.body} />
+<svg class="logo" width={size} height={size} viewBox={logo.box} fill="currentColor" style={flush && logo.left ? `margin-left:${(-logo.left * size).toFixed(1)}px` : undefined} aria-hidden="true" set:html={logo.body} />
