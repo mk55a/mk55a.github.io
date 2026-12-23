@@ -171,9 +171,11 @@ import Finale from '../components/thread/Finale.astro';
       .act-fork.from-thread.drawn .fork-link, .act-fork.from-thread.drawn .fork-replay { transition-delay: 0.6s; }
       .act-fork .fork-knot { opacity: 0; transition: opacity 0.3s 0.9s; }
       .act-fork.drawn .fork-knot { opacity: 1; }
-      .act-fork .fork-link, .act-fork .fork-name, .act-fork .fork-replay { opacity: 0; transition: opacity 0.9s 1.5s; }
-      .act-fork.drawn .fork-link, .act-fork.drawn .fork-name, .act-fork.drawn .fork-replay { opacity: 1; }
+      .act-fork .fork-link, .act-fork .fork-about, .act-fork .fork-name, .act-fork .fork-replay { opacity: 0; transition: opacity 0.9s 1.5s; }
+      .act-fork.drawn .fork-link, .act-fork.drawn .fork-about, .act-fork.drawn .fork-name, .act-fork.drawn .fork-replay { opacity: 1; }
       .act-fork .fork-name { transition-delay: 0.2s; }
+      .act-fork .fork-about { transition-delay: 0.5s; }
+      .fork-about:hover text, .fork-about:focus-visible text { text-decoration: underline; text-underline-offset: 6px; }
       .fork-link { cursor: pointer; }
       .fork-link .t-fork { transition: fill 0.3s; }
       .fork-link:focus { outline: none; }
@@ -193,6 +195,7 @@ import Finale from '../components/thread/Finale.astro';
       .portrait .act-ink .thread-g { transform: translate(-130px, 485px) scale(0.7); }
       .portrait .act-svg .act-title { transform: translateY(693px); }
       .portrait .act-fork .fork-name { transform: translate(0, 60px); }
+      .portrait .act-fork .fork-about { transform: translate(0, 40px); }
       .portrait .act-fork .fork-body { transform: translate(-420px, 350px); }
       .portrait .act-fork .t-small { font-size: 21px; letter-spacing: 0.04em; }
       .portrait .act-fork .fork-replay { transform: translateY(648px); }

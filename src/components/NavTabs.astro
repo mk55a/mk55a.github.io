@@ -4,9 +4,10 @@
 // buttons, which do something. Resume is a download, so it is outlined. Colours: --ui and --ui-inv.
 import { profile } from '../data/resume.js';
 import '../styles/nav-tabs.css';
-interface Props { section?: 'games' | 'films' }
+interface Props { section?: 'about' | 'games' | 'films' }
 const { section } = Astro.props;
 ---
+<a class="nav-tab" href="/about" aria-current={section === 'about' ? 'page' : undefined}>About</a>
 <a class="nav-tab" href="/games" aria-current={section === 'games' ? 'page' : undefined}>Games</a>
 <a class="nav-tab" href="/films" aria-current={section === 'films' ? 'page' : undefined}>Films</a>
 <a class="nav-tab line" href={profile.resumePdf} download>Resume <span aria-hidden="true">↓</span></a>

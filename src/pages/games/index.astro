@@ -3,6 +3,7 @@ import Page from '../../layouts/Page.astro';
 import LockedButton from '../../components/LockedButton.astro';
 import Logo from '../../components/Logo.astro';
 import GameCard from '../../components/GameCard.astro';
+import PlayerCard from '../../components/PlayerCard.astro';
 import ShippedGame from '../../components/ShippedGame.astro';
 import { profile, stats, shippedGames, experience, education, skills, otherSkills } from '../../data/resume.js';
 import { getProjects, getPosts, formatDate } from '../../lib/content.js';
@@ -207,6 +208,14 @@ const sourceLink = (p) => p.data.links.find((l) => l.kind === 'source');
       ) : (
         <p class="empty">Notes from the projects above are on the way. Until then, the commit history of <a href="https://github.com/mk55a/VoxelCircuit" target="_blank" rel="noopener">Voxel Circuit</a> shows it growing feature by feature.</p>
       )}
+    </div>
+  </section>
+
+  <!-- Player card -------------------------------------------------------- -->
+  <section class="section" id="player" aria-labelledby="player-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="player-h">Player one</h2></div>
+      <PlayerCard />
     </div>
   </section>
 </Page>

@@ -15,7 +15,7 @@ document.addEventListener('click', (e) => {
   const fade = (sel, delay = 0) => [...document.querySelectorAll(sel)].map((el) =>
     el.animate({ opacity: 0 }, { duration: 260, delay, easing: 'ease-in', fill: 'forwards' }));
   clearing = fork
-    ? [...fade('.top, .hint, .acts, .fork-name, .fork-body > :not(.fork-link-games), .fork-replay'), ...fade('.stage', 260)]
+    ? [...fade('.top, .hint, .acts, .fork-name, .fork-about, .fork-body > :not(.fork-link-games), .fork-replay'), ...fade('.stage', 260)]
     : document.querySelector('.stage') ? fade('.stage, .top, .hint, .acts') : fade('main, footer'); // inside pages keep the header
   setTimeout(() => { location.href = '/games'; }, fork ? 520 : 260);
 });

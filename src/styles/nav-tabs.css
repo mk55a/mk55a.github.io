@@ -16,4 +16,8 @@
   .nav-tab { padding: 11px 10px; font-size: 11.5px; letter-spacing: 0.06em; }
   .nav-tab span { display: none; }
 }
+@media (max-width: 480px) {
+  .nav-tab.line { display: none; } /* no room; Resume is on Games, About and in the footer */
+  .nav-tab { padding: 11px 8px; letter-spacing: 0.03em; }
+}
 @media (prefers-reduced-motion: reduce) { .nav-tab, .nav-tab::before { transition: none; } }
