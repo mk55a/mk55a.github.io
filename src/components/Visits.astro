@@ -1,0 +1,35 @@
+---
+// Visit counting with GoatCounter: no cookies, nothing personal. Off until src/data/site.js has a code.
+// To leave out your own visits, open /about/#toggle-goatcounter once in each browser you use.
+import { goatcounter } from '../data/site.js';
+---
+{goatcounter && (
+  <script is:inline>
+    // Clean page names (no ?query or trailing slash), so each page is one line in the list. Tags such as
+    // ?campaign=resume are still read: GoatCounter gets the query separately.
+    window.goatcounter = { path: function () {
+      var p = location.pathname.replace(/(.)\/$/, '$1');
+      return document.querySelector('[data-snapped-thread]') ? '/404' + p : p;
+    } };
+    (function () {
+      var send = function (name, title) {
+        if (window.goatcounter.count) window.goatcounter.count({ path: name, title: title, event: true });
+      };
+      var slug = function (s) { return s.toLowerCase().replace(/^play( the trailer for)? /, '').replace(/ on this page$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); };
+      var clicked = function (e) {
+        if (e.type === 'auxclick' && e.button !== 1) return;
+        var el = e.target.closest && e.target.closest('a[href], .play, .play-btn, .index [data-embed]');
+        if (!el) return;
+        if (el.matches('.play, .index [data-embed]')) { var film = el.dataset.title || el.getAttribute('aria-label') || ''; return send('film-' + slug(film), 'Played a film: ' + film.replace(/^Play /, '')); }
+        if (el.matches('.play-btn')) return send('play-' + slug(el.getAttribute('aria-label') || ''), el.getAttribute('aria-label'));
+        if (/\.pdf$/i.test(el.pathname)) return send('resume-download', 'Downloaded the resume');
+        if (el.protocol === 'mailto:') return send('email', 'Clicked the email address');
+        if (/^http/.test(el.protocol) && el.host !== location.host) send('out-' + el.host.replace(/^www\./, '') + (el.host === 'play.google.com' ? '/' + new URLSearchParams(el.search).get('id') : el.pathname.replace(/\/$/, '')), 'Left for ' + el.host + ': ' + (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 60));
+      };
+      addEventListener('click', clicked, true);
+      addEventListener('auxclick', clicked, true); // opened in a new tab with the middle button
+      addEventListener('thread-to-identity', function () { send('thread-to-identity', 'Followed the thread from Interact to Identity'); });
+    })();
+  </script>
+  <script is:inline async src="https://gc.zgo.at/count.js" data-goatcounter={`https://${goatcounter}.goatcounter.com/count`}></script>
+)}

@@ -10,6 +10,7 @@ export function toAbout(thread) {
   leaving = [...document.querySelectorAll('.stage, .top, .hint, .acts')].map((el) =>
     el.animate({ opacity: 0 }, { duration: thread ? 520 : 280, easing: 'ease-in-out', fill: 'forwards' }));
   if (thread) {
+    dispatchEvent(new Event('thread-to-identity')); // counted, see Visits.astro
     const { points, width, voxel } = thread;
     const end = points.at(-1);
     const d = 'M' + points.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L');
