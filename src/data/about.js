@@ -30,10 +30,3 @@ export const scenes = [
     contact: true,
   },
 ];
-
-export const achievements = [
-  { mark: '1st', name: 'First engineer', note: 'at an early-stage startup' },
-  { mark: '✎', name: 'Engine maker', note: 'visual novels from plain-text scripts' },
-  { mark: 'अ', name: 'Polyglot', note: 'Devanagari in TextMeshPro' },
-  { mark: '▶', name: 'Final cut', note: 'short films, from UDAAN to CURE' },
-];

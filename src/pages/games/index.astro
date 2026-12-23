@@ -4,6 +4,7 @@ import LockedButton from '../../components/LockedButton.astro';
 import Logo from '../../components/Logo.astro';
 import GameCard from '../../components/GameCard.astro';
 import PlayerCard from '../../components/PlayerCard.astro';
+import { achievements } from '../../data/achievements.js';
 import ShippedGame from '../../components/ShippedGame.astro';
 import { profile, stats, shippedGames, experience, education, skills, otherSkills } from '../../data/resume.js';
 import { getProjects, getPosts, formatDate } from '../../lib/content.js';
@@ -214,7 +215,9 @@ const sourceLink = (p) => p.data.links.find((l) => l.kind === 'source');
   <section class="section" id="player" aria-labelledby="player-h">
     <div class="wrap">
       <div class="section-head"><h2 id="player-h">Player one</h2></div>
-      <PlayerCard />
+      <PlayerCard facts={[['Class', 'Software engineer'], ['Subclass', 'Writer, filmmaker'], ['Base', 'Bengaluru, India']]} achievements={achievements}>
+        I make reusable systems that scale <em>for games and multiplayer.</em>
+      </PlayerCard>
     </div>
   </section>
 </Page>

@@ -1,40 +1,86 @@
 ---
-// The bottom of the Games page: who made all this, for anyone who never opens About.
+// The bottom of Games and Films: who made all this, for anyone who never opens About. The line goes in the slot.
+import Badge from './Badge.astro';
 import { profile } from '../data/resume.js';
-import { achievements } from '../data/about.js';
+interface Props { facts: [string, string][]; status?: string; achievements?: { icon: any; color?: string; name: string; note: string; locked?: boolean }[] }
+const { facts, status, achievements = [] } = Astro.props;
 ---
 <div class="card">
   <a class="face" href="/about" tabindex="-1" aria-hidden="true"><img src="/media/about/me.webp" width="472" height="591" alt="" loading="lazy" /></a>
   <div class="story">
-    <p class="line">I don’t choose an idea. It chooses me, and <em>I decide how it’s conveyed.</em></p>
-    <dl>
-      <div><dt>Class</dt><dd>Software engineer</dd></div>
-      <div><dt>Subclass</dt><dd>Writer, filmmaker</dd></div>
-      <div><dt>Base</dt><dd>Bengaluru, India</dd></div>
-    </dl>
+    <p class="line"><slot /></p>
+    <dl>{facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}{status && <div><dt>Status</dt><dd class="status"><i aria-hidden="true"></i>{status}</dd></div>}</dl>
     <div class="links"><a class="btn primary" href="/about">Meet me <span class="arrow">→</span></a><a class="btn" href={profile.links.email}>Email me</a></div>
   </div>
-  <ul>
-    {achievements.map((a) => <li><i aria-hidden="true">{a.mark}</i><span><b>{a.name}</b>{a.note}</span></li>)}
-  </ul>
+  {achievements.length > 0 && <div class="shelf">
+    <h3>Achievements <span>{achievements.filter((a) => !a.locked).length} / {achievements.length} unlocked</span></h3>
+    <ul>
+      {achievements.map((a, i) => (
+        <li>
+          <button type="button" class:list={{ locked: a.locked }} aria-describedby={`ach-${i}`}>
+            <Badge icon={a.icon} color={a.color} locked={a.locked} />
+            <b>{a.name}</b>
+          </button>
+          <span class="note" role="tooltip" id={`ach-${i}`}>{a.note}</span>
+        </li>
+      ))}
+    </ul>
+  </div>}
 </div>
+<script>
+  // Nudge each explanation sideways where it would hang off the card.
+  const card = document.querySelector<HTMLElement>('.card .shelf');
+  const place = () => card?.querySelectorAll<HTMLElement>('.note').forEach((note) => {
+    const box = card.getBoundingClientRect();
+    const li = note.parentElement!.getBoundingClientRect();
+    const mid = li.left + li.width / 2;
+    const half = note.offsetWidth / 2 + 8;
+    note.style.setProperty('--shift', `${Math.max(0, box.left + half - mid) - Math.max(0, mid + half - box.right)}px`);
+  });
+  if (card) new ResizeObserver(place).observe(card);
+</script>
+
 <style>
-  .card { display: grid; grid-template-columns: 280px 1fr 320px; border: 1px solid var(--ink); border-radius: var(--radius); overflow: hidden; }
+  .card { display: grid; grid-template-columns: 280px 1fr; border: 1px solid var(--ink); border-radius: var(--radius); }
   .face { display: grid; place-items: center; padding: 20px; background: var(--paper); }
-  .face img { width: 100%; max-width: 230px; height: auto; mix-blend-mode: multiply; transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .face img { width: 100%; max-width: 220px; height: auto; mix-blend-mode: multiply; transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
   .face:hover img { transform: rotate(-2deg) scale(1.03); }
-  .story { display: flex; flex-direction: column; padding: 28px 30px; }
-  .line { margin: 0; font-family: var(--serif); font-size: 36px; line-height: 1.08; text-wrap: balance; }
-  .line em { color: var(--red); }
+  .story { display: flex; flex-direction: column; padding: 30px 34px; }
+  .line { margin: 0; font-family: var(--serif); font-size: 42px; line-height: 1.06; text-wrap: balance; }
+  .line :global(em) { color: var(--red); }
   dl { margin: 18px 0 22px; }
   dl div { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; border-bottom: 1px dashed var(--line-strong); font-family: var(--text); font-size: 17px; }
-  dt { color: var(--ink-dim); } dd { margin: 0; }
+  dt { color: var(--ink-dim); } dd { margin: 0; text-align: right; }
+  .status { display: flex; align-items: center; gap: 10px; }
+  .status i { width: 8px; height: 8px; border-radius: 50%; background: var(--red); animation: live 1.5s ease-in-out infinite; }
+  @keyframes live { 0%, 45%, 100% { opacity: 1; } 72% { opacity: 0.15; } }
   .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; }
-  ul { list-style: none; margin: 0; padding: 28px 26px; display: grid; align-content: space-between; gap: 16px; border-left: 1px solid var(--line); }
-  li { display: flex; align-items: center; gap: 14px; }
-  li i { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border: 1.5px solid var(--red); color: var(--red); font: 400 22px/1 var(--serif); }
-  li span { font-family: var(--text); font-size: 15.5px; line-height: 1.3; color: var(--ink-dim); }
-  li b { display: block; font: 400 23px/1.1 var(--serif); color: var(--ink); }
-  @media (max-width: 1000px) { .card { grid-template-columns: 220px 1fr; } ul { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; border-left: 0; border-top: 1px solid var(--line); } }
-  @media (max-width: 600px) { .card, ul { grid-template-columns: 1fr; } .face img { max-width: 170px; } .story { padding: 24px 20px; } .line { font-size: 30px; } ul { padding: 22px 20px; } }
+
+  .shelf { overflow-x: clip; grid-column: 1 / -1; padding: 24px 28px 30px; border-top: 1px solid var(--ink); }
+  h3 { display: flex; justify-content: space-between; margin: 0 0 20px; font: 400 12px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
+  h3 span { color: var(--red); }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 26px 12px; }
+  li { position: relative; }
+  button { width: 100%; display: grid; justify-items: center; gap: 12px; padding: 0; background: none; border: 0; color: inherit; cursor: help; }
+  button :global(.badge) { transition: transform 0.3s cubic-bezier(0.3, 1.8, 0.5, 1); }
+  li:hover :global(.badge), button:focus :global(.badge) { transform: translateY(-5px) scale(1.06); }
+  li:hover .locked :global(.badge) { animation: rattle 0.3s; }
+  @keyframes rattle { 25% { transform: translateX(-3px); } 50% { transform: translateX(3px); } 75% { transform: translateX(-2px); } }
+  b { font: 400 21px/1.05 var(--serif); }
+  .locked b { color: var(--ink-dim); }
+  /* the explanation, over the badge; --shift keeps it on the card (script below) */
+  .note {
+    position: absolute; z-index: 3; left: 50%; bottom: calc(100% + 10px); width: 210px; padding: 11px 14px 12px; pointer-events: none;
+    font-family: var(--text); font-size: 16px; line-height: 1.3; text-align: center; text-wrap: balance; color: var(--bg); background: var(--ink); border-radius: var(--radius);
+    opacity: 0; visibility: hidden; transform: translate(calc(-50% + var(--shift, 0px)), 6px); transition: opacity 0.15s, transform 0.2s, visibility 0.15s;
+  }
+  .note::after { content: ''; position: absolute; left: calc(50% - var(--shift, 0px)); top: 100%; margin-left: -7px; border: 7px solid transparent; border-top-color: var(--ink); border-bottom: 0; }
+  li:hover .note, button:focus + .note { opacity: 1; visibility: visible; transform: translate(calc(-50% + var(--shift, 0px)), 0); }
+  ul:has(li:hover) li:not(:hover) .note { opacity: 0; visibility: hidden; } /* one at a time */
+  @media (max-width: 1000px) { .card { grid-template-columns: 220px 1fr; } ul { grid-template-columns: repeat(4, minmax(0, 1fr)); } .line { font-size: 34px; } }
+  @media (max-width: 600px) {
+    .card { grid-template-columns: 1fr; } .face img { max-width: 170px; } .story { padding: 24px 20px; } .line { font-size: 31px; }
+    .shelf { padding: 22px 20px 26px; } ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 8px; } b { font-size: 18.5px; } button :global(.badge) { width: 64px; height: 64px; }
+  }
+  @media (prefers-reduced-motion: reduce) { button :global(.badge), .note, .face img { transition: none; animation: none !important; } .status i { animation: none; } }
 </style>

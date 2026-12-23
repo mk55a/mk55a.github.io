@@ -1,0 +1,23 @@
+---
+// An achievement badge: a pixel tile with a sprite on it, like an unlock in a game. Locked ones are only an outline.
+import { sprites } from '../data/achievements.js';
+interface Props { icon: keyof typeof sprites; color?: string; locked?: boolean }
+const { icon, color, locked } = Astro.props;
+const d = sprites[icon].split(' ').map((row, y) => [...row.matchAll(/#+/g)].map((m) => `M${m.index + 3} ${y + 3}h${m[0].length}v1h-${m[0].length}z`).join('')).join('');
+const tile = 'M3 0h13v1h1v1h1v1h1v13h-1v1h-1v1h-1v1H3v-1H2v-1H1v-1H0V3h1V2h1V1h1z';
+---
+<svg class:list={['badge', { locked }]} viewBox="0 0 19 19" width="76" height="76" shape-rendering="crispEdges" aria-hidden="true">
+  <path class="tile" d={tile} style={color && `fill:${color}`} />
+  {!locked && <path class="lit" d="M3 0h13v1H3zM2 1h1v1H2zM1 2h1v1H1zM0 3h1v13H0z" />}
+  {!locked && <path class="dark" d="M3 18h13v1H3zM16 17h1v1h-1zM17 16h1v1h-1zM18 3h1v13h-1z" />}
+  <path class="sprite" d={d} />
+</svg>
+<style>
+  .badge { display: block; }
+  .tile { fill: var(--red); }
+  .lit { fill: #F7F4EE; opacity: 0.35; }
+  .dark { fill: #0A0A0A; opacity: 0.3; }
+  .sprite { fill: #F7F4EE; }
+  .locked .tile { fill: var(--surface-2); }
+  .locked .sprite { fill: var(--ink-dim); opacity: 0.7; }
+</style>

@@ -1,6 +1,7 @@
 ---
 // /films. Content lives in src/content/films/*.md.
 import Page from '../layouts/Page.astro';
+import PlayerCard from '../components/PlayerCard.astro';
 import { getFilms, embedUrl } from '../lib/content.js';
 import '@fontsource/courier-prime/400.css';
 
@@ -143,6 +144,13 @@ const beam = (i: number) => `--bx:${[28, 68, 44, 80, 18][i % 5]}%;--by:${[24, 34
     </section>
   )}
 
+  <section class="wrap section" id="player" aria-labelledby="player-h">
+    <div class="section-head"><h2 id="player-h">Behind the camera</h2></div>
+    <PlayerCard facts={[['Class', 'Writer, filmmaker'], ['Subclass', 'Software engineer'], ['Base', 'Bengaluru, India']]} status="Actively developing scripts">
+      I don’t choose an idea. It chooses me, and <em>I decide how it’s conveyed.</em>
+    </PlayerCard>
+  </section>
+
   <dialog class="player" aria-label="Film player">
     <div class="player-bar">
       <p class="player-title"></p>
@@ -271,6 +279,7 @@ const beam = (i: number) => `--bx:${[28, 68, 44, 80, 18][i % 5]}%;--by:${[24, 34
 </style>
 
 <style>
+  #player { scroll-margin-top: 72px; }
   /* Hero: same opening as /games, second chapter. */
   .hero { padding: 72px 0 56px; }
   .hero h1 { font-size: clamp(64px, 11vw, 136px); line-height: 0.92; letter-spacing: -0.015em; margin: 0; }
