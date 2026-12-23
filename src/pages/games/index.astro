@@ -221,7 +221,7 @@ const sourceLink = (p) => p.data.links.find((l) => l.kind === 'source');
 </Page>
 
 <script>
-  import '../../lib/games-load.js';
+  import '../../lib/page-load.js';
   import '../../lib/settle.js';
 </script>
 
@@ -249,7 +249,7 @@ const sourceLink = (p) => p.data.links.find((l) => l.kind === 'source');
 
   /* the name is an outline that fills with ink */
   .loading .hero h1 {
-    width: fit-content; padding-inline: 0.06em; margin-inline: -0.06em; color: transparent; -webkit-text-stroke: 1px rgba(10, 10, 10, 0.3);
+    width: fit-content; padding-inline: 0.06em; margin-inline: -0.06em !important; color: transparent; -webkit-text-stroke: 1px rgba(10, 10, 10, 0.3);
     background: linear-gradient(var(--ink), var(--ink)) no-repeat 0 0 / 0% 100%; background-clip: text; -webkit-background-clip: text;
     animation: fill 0.95s cubic-bezier(0.5, 0, 0.3, 1) 0.2s both;
   }

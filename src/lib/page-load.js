@@ -1,5 +1,5 @@
-// The end of the Games page loading in: the CSS in games/index.astro does the drawing, this tallies the
-// numbers and takes the loading state off again.
+// The end of Games or Films loading in: the CSS in games/index.astro and films.astro does the drawing, this tallies
+// the numbers (Games) and takes the loading state off again.
 const root = document.documentElement;
 
 if (root.classList.contains('loading')) {

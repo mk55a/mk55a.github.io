@@ -10,13 +10,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const meta = (d: { form: string; year?: number | string; runtime?: string }) =>
   [d.form, d.year, d.runtime].filter(Boolean).join(' · ');
 // Each placeholder frame gets its own light angle so empty stills don't all look the same.
-// The opening's timeline: films on the picture track, cut to different lengths, with sound under them.
-const cutLengths = [5, 3, 4, 2.4, 3.4, 2.8];
-const clips = films.slice(0, 6).map((f, i) => ({ title: f.data.title, len: cutLengths[i] }));
-const wave = (seed: number) => Array.from({ length: 150 }, (_, i) => {
-  const h = 6 + 42 * Math.abs(Math.sin(i * 0.31 + seed) * Math.sin(i * 0.083 + seed * 2) * (0.55 + 0.45 * Math.sin(i * 2.7)));
-  return `M${i * 4 + 2} ${(50 - h).toFixed(1)}V${(50 + h).toFixed(1)}`;
-}).join('');
 const beam = (i: number) => `--bx:${[28, 68, 44, 80, 18][i % 5]}%;--by:${[24, 34, 18, 40, 30][i % 5]}%`;
 ---
 
@@ -25,27 +18,17 @@ const beam = (i: number) => `--bx:${[28, 68, 44, 80, 18][i % 5]}%;--by:${[24, 34
   description="Short films by Anudeep Mareedu."
   section="films"
 >
-  <!-- Entering Films, the page is cut in: an editor's timeline, a red playhead that finds the cut, and a wipe to the
-       page. The back button and reduced motion go straight to the page. -->
+  <!-- Entering Films, the page loads in like a video: everything already in its place, the first film buffering where
+       it will play. The back button and reduced motion go straight to the page. -->
   <script is:inline slot="head">
     (function () {
       var nav = performance.getEntriesByType('navigation')[0];
       if (location.hash || (nav && nav.type === 'back_forward') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       var c = document.documentElement.classList;
-      c.add('cutting');
-      setTimeout(function () { c.remove('cutting'); }, 5000); // if the script that ends it never arrives
+      c.add('loading');
+      setTimeout(function () { c.remove('loading'); }, 5000); // if the script that ends it never arrives
     })();
   </script>
-  <div class="cut" aria-hidden="true">
-    <div class="timeline">
-      <div class="ruler"></div>
-      <div class="track v2"><i>V2</i><b class="title-card" style="--n:3">Title</b></div>
-      <div class="track v1"><i>V1</i>{clips.map((c, n) => <b style={`--len:${c.len};--n:${n}`}>{c.title}</b>)}</div>
-      <div class="track a1"><i>A1</i>{[6, 4, 5].map((len, n) => <b style={`--len:${len};--n:${n + 1}`}><svg viewBox="0 0 600 100" preserveAspectRatio="none"><path d={wave(n + 1)} /></svg></b>)}</div>
-      <div class="track a2"><i>A2</i><b style="--len:7;--n:4"><svg viewBox="0 0 600 100" preserveAspectRatio="none"><path d={wave(5)} /></svg></b><u style="--len:3"></u></div>
-    </div>
-    <div class="playhead"><span class="code">00:00:00:00</span></div>
-  </div>
 
   <section class="wrap hero">
     <p class="kicker thread">02 — Films</p>
@@ -171,7 +154,7 @@ const beam = (i: number) => `--bx:${[28, 68, 44, 80, 18][i % 5]}%;--by:${[24, 34
 </Page>
 
 <script>
-  import '../lib/films-cut.js';
+  import '../lib/page-load.js';
 
   // The lead film plays in place; any other film opens in the player dialog.
   const frame = document.querySelector<HTMLElement>('.room .frame');
@@ -212,49 +195,85 @@ const beam = (i: number) => `--bx:${[28, 68, 44, 80, 18][i % 5]}%;--by:${[24, 34
   }
 </script>
 
-<style>
-  /* --- The opening: an edit --- */
-  @property --cut { syntax: '<number>'; inherits: true; initial-value: 0; }
-  /* the playhead runs in, overshoots, nudges back to find the cut, and goes */
-  @keyframes cut {
-    0% { --cut: 0; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
-    46% { --cut: 56; animation-timing-function: cubic-bezier(0.4, 0, 0.4, 1); }
-    60% { --cut: 49; animation-timing-function: cubic-bezier(0.7, 0, 0.3, 1); }
-    100% { --cut: 100; }
+<style is:global>
+  /* --- Loading in, like a video ---------------------------------------------------
+     One clock (--at: played, --buf: buffered ahead) drives the line under the header and the bar on the first film. */
+  @property --at { syntax: '<number>'; inherits: true; initial-value: 0; }
+  @property --buf { syntax: '<number>'; inherits: true; initial-value: 0; }
+  @property --q { syntax: '<integer>'; inherits: true; initial-value: 144; }
+  @keyframes load {
+    0% { --at: 0; --buf: 0; } 20% { --at: 16; --buf: 38; } 36% { --at: 24; --buf: 42; }
+    60% { --at: 58; --buf: 86; } 74% { --at: 70; --buf: 100; } 100% { --at: 100; --buf: 100; }
   }
-  .cut { display: none; }
-  :global(html.cutting) .cut, :global(html.cutting .site-nav) { animation: cut 1.35s 0.4s linear both; }
-  :global(html.cutting) .cut { display: block; position: fixed; z-index: 9; inset: 73px 0 0; overflow: hidden; pointer-events: none; }
-  /* the line under the header fills as the playhead goes, as it does on Games */
-  :global(html.cutting .site-nav) { border-bottom-color: var(--line); }
-  :global(html.cutting .site-nav::before) { content: ''; position: absolute; left: 0; right: 0; bottom: -1.5px; height: 1.5px; background: var(--red); transform: scaleX(calc(var(--cut) / 100)); transform-origin: left; }
+  .loading .site-nav, .loading .room .frame { animation: load 1.7s ease-in-out both; }
+  .loading .site-nav { border-bottom-color: var(--line); }
+  .loading .site-nav::before {
+    content: ''; position: absolute; left: 0; bottom: -1.5px; width: 100%; height: 1.5px;
+    background: linear-gradient(var(--red), var(--red)) 0 0 / calc(var(--at) * 1%) 100% no-repeat, linear-gradient(var(--line-strong), var(--line-strong)) 0 0 / calc(var(--buf) * 1%) 100% no-repeat;
+  }
 
-  .timeline { position: absolute; inset: 0; display: grid; grid-template-rows: 34px 0.7fr 1.5fr 1fr 1fr; gap: 10px; padding-bottom: 28px; background: var(--bg); clip-path: inset(0 0 0 calc(var(--cut) * 1%)); }
-  .ruler { border-bottom: 1px solid var(--line); background:
-    repeating-linear-gradient(90deg, var(--line-strong) 0 1px, transparent 1px 120px) 56px 100% / 100% 16px no-repeat,
-    repeating-linear-gradient(90deg, var(--line-strong) 0 1px, transparent 1px 12px) 56px 100% / 100% 6px no-repeat; }
-  .track { display: flex; gap: 3px; min-width: 0; }
-  .track i { flex: 0 0 53px; display: grid; place-items: center; font: 400 11px var(--mono); letter-spacing: 0.1em; color: var(--ink-dim); }
-  .track b { flex: var(--len, 1) 1 0; min-width: 0; padding: 10px 14px; overflow: hidden; white-space: nowrap; font: 400 26px/1.1 var(--serif); color: var(--ink); background: var(--paper); border: 1px solid var(--line-strong); border-radius: 3px; animation: clip-in 0.22s calc(var(--n, 0) * 0.04s) cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
-  .track u { flex: var(--len) 1 0; }
-  .track .title-card { flex: 0 0 24%; margin-left: 9%; font: 400 12px/1.2 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--red); border-color: var(--red); background: none; }
-  .track svg { width: 100%; height: 100%; display: block; }
-  .track path { stroke: var(--ink-dim); stroke-width: 1.5; opacity: 0.55; vector-effect: non-scaling-stroke; }
-  .a1 b, .a2 b { padding: 6px 0; background: var(--surface); }
-  @keyframes clip-in { from { opacity: 0; transform: translateX(26px); } }
-
-  .playhead { position: absolute; inset: 0; transform: translateX(calc(var(--cut) * 1%)); animation: gone 0.12s 1.7s both; }
+  /* the player: a ring buffers where the play button will be, the picture comes up rough and sharpens */
+  .loading .room .still { background: #050505; }
+  .loading .room .still img { animation: sharpen 1.5s 0.1s step-end both; }
+  @keyframes sharpen {
+    0% { opacity: 0; } 24% { opacity: 1; filter: blur(26px); transform: scale(1.12); }
+    50% { filter: blur(11px); transform: scale(1.06); } 74% { filter: blur(4px); transform: scale(1.02); } 100% { opacity: 1; filter: none; transform: none; }
+  }
+  .loading .room .play { animation: ready 0.35s 1.45s ease-out backwards; }
+  .loading .room .play svg { animation: words-o 0.25s 1.55s backwards; }
+  .loading .room .play::before {
+    content: ''; position: absolute; inset: 0; border-radius: 50%; border: 5px solid rgba(247, 244, 238, 0.28); border-top-color: var(--red); border-right-color: var(--red);
+    animation: spin 0.8s linear infinite, gone 0.2s 1.5s both;
+  }
+  @keyframes spin { to { rotate: 360deg; } }
   @keyframes gone { to { opacity: 0; } }
-  .playhead::before { content: ''; position: absolute; left: -1px; top: 0; bottom: 0; width: 2px; background: var(--red); }
-  .playhead::after { content: ''; position: absolute; left: -8px; top: 0; width: 16px; height: 18px; background: var(--red); clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%); }
-  .code { position: absolute; left: 0; top: 40px; padding: 5px 9px; transform: translateX(calc(var(--cut) * -1%)); font: 400 13px/1 var(--mono); letter-spacing: 0.06em; color: var(--accent-ink); background: var(--red); }
+  @keyframes ready { from { background-color: transparent; } }
+  .loading .room .frame::before { /* played, buffered, and the round cursor */
+    content: ''; position: absolute; z-index: 2; left: 16px; right: 16px; bottom: 12px; height: 14px;
+    background:
+      radial-gradient(circle, var(--red) 6.5px, transparent 7px) calc(var(--at) * 1%) 50% / 14px 14px no-repeat,
+      linear-gradient(var(--red), var(--red)) 0 50% / calc(var(--at) * 1%) 4px no-repeat,
+      linear-gradient(rgba(247, 244, 238, 0.5), rgba(247, 244, 238, 0.5)) 0 50% / calc(var(--buf) * 1%) 4px no-repeat,
+      linear-gradient(rgba(247, 244, 238, 0.2), rgba(247, 244, 238, 0.2)) 0 50% / 100% 4px no-repeat;
+    animation: gone 0.25s 1.75s both;
+  }
+  .loading .room .frame::after { /* the quality, climbing with the picture */
+    counter-reset: q var(--q); content: counter(q) 'p'; position: absolute; z-index: 2; right: 16px; top: 14px; font: 400 12px/1 var(--mono); letter-spacing: 0.08em; color: rgba(247, 244, 238, 0.8);
+    animation: quality 1.5s 0.1s step-end both, gone 0.25s 1.75s both;
+  }
+  @keyframes quality { 0% { --q: 144; } 50% { --q: 480; } 74% { --q: 720; } 100% { --q: 1080; } }
 
-  /* the first film: the mattes open once the cut is made */
-  :global(html.cutting) .room .still { animation: matte 0.75s 1.45s cubic-bezier(0.6, 0, 0.2, 1) both; }
-  :global(html.cutting) .room .play { animation: pop 0.35s 1.95s cubic-bezier(0.2, 0.8, 0.3, 1.3) backwards; }
-  @keyframes matte { from { clip-path: inset(49.5% 0); } to { clip-path: inset(0); } }
-  @keyframes pop { from { opacity: 0; transform: scale(0.6); } }
+  /* the title is an outline that fills with ink, as on Games */
+  .loading .hero h1 {
+    width: fit-content; padding-inline: 0.06em; margin-inline: -0.06em !important; color: transparent; -webkit-text-stroke: 1px rgba(10, 10, 10, 0.3);
+    background: linear-gradient(var(--ink), var(--ink)) no-repeat 0 0 / 0% 100%; background-clip: text; -webkit-background-clip: text;
+    animation: fill 0.95s cubic-bezier(0.5, 0, 0.3, 1) 0.2s both;
+  }
+  .loading .hero h1 em { color: inherit !important; }
+  @keyframes fill { to { background-size: 100% 100%; -webkit-text-stroke-color: transparent; } }
+  .loading .hero .kicker::before { transform-origin: left; animation: grow 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  @keyframes grow { from { transform: scaleX(0); } }
 
+  /* every line of text starts as a bar of its own length, in its own place */
+  .loading :is(.hero .role, .lead-meta > :not(.btn, .notes), .section-head > *, .index :is(.title, .line, .f, .r, .y)) {
+    --bar: var(--surface-2); width: fit-content;
+    background: repeating-linear-gradient(transparent 0 0.3lh, var(--bar) 0.3lh 0.72lh, transparent 0.72lh 1lh) no-repeat 100% 0 / 0% 100%;
+    animation: bars 0.4s cubic-bezier(0.5, 0, 0.3, 1) calc(0.75s + var(--n, 0) * 0.08s) backwards, words 0.35s calc(0.95s + var(--n, 0) * 0.08s) backwards;
+  }
+  .loading .lead-meta > :not(.btn, .notes) { --bar: rgba(247, 244, 238, 0.16); --n: 2; }
+  .loading .lead-meta > :is(.facts, .roles, .logline) { --n: 4; }
+  .loading .index .row .y { justify-self: end; }
+  .loading .index .row { --n: 5; }
+  .loading .index .pill, .loading .lead-meta .notes { animation: words-o 0.3s 1.35s backwards; }
+  .loading .lead-meta .btn { animation: solid 0.35s 1.3s ease-out backwards; }
+  .loading #writing .page { animation: words-o 0.4s 1.35s backwards; }
+  @keyframes bars { from { background-size: 100% 100%; } }
+  @keyframes words { from { color: transparent; } }
+  @keyframes words-o { from { opacity: 0; } }
+  @keyframes solid { from { color: transparent; background-color: rgba(247, 244, 238, 0.16); border-color: transparent; } }
+</style>
+
+<style>
   /* Hero: same opening as /games, second chapter. */
   .hero { padding: 72px 0 56px; }
   .hero h1 { font-size: clamp(64px, 11vw, 136px); line-height: 0.92; letter-spacing: -0.015em; margin: 0; }
@@ -351,11 +370,6 @@ const beam = (i: number) => `--bx:${[28, 68, 44, 80, 18][i % 5]}%;--by:${[24, 34
     .y { grid-row: 1; grid-column: 3; }
   }
   @media (max-width: 720px) {
-    .track i { flex-basis: 34px; }
-    .track b { padding: 8px 9px; font-size: 20px; }
-    .v1 b:nth-of-type(n + 4) { display: none; }
-    .track .title-card { flex-basis: 34%; font-size: 11px; }
-    .code { font-size: 12px; }
     .hero { padding: 48px 0 40px; }
     .room { padding: 48px 0; }
     .frame { aspect-ratio: 16 / 9; }
