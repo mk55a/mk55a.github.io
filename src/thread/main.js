@@ -4,7 +4,7 @@
 import { createAct1 } from './act1.js';
 import { toAbout } from './to-about.js';
 import '../lib/buttons.js';
-import '../lib/games-link.js'; // links to Games clear this page first
+import '../lib/clear-page.js'; // links to Games and Films clear this page first
 import { sound } from './sound.js';
 
 const ORDER = ['ink', 'matter'];
