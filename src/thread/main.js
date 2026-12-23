@@ -1,30 +1,26 @@
-// The sequencer: plays Acts I and II by itself and stops at Act III, where the visitor plays.
+// The sequencer: plays Act I by itself and stops at Act II, where the visitor plays.
 // Handles the pause button and click / keyboard / tab navigation,
-// and swaps the UI colours to suit each act. Act III (Three.js) loads only when it's near.
+// and swaps the UI colours to suit each act. Act II (Three.js, act2.js) loads only when it's near.
 import { createAct1 } from './act1.js';
-import { createAct2 } from './act2.js';
 import { lineBetween, pointsFor, pointsOf } from './paths.js';
 import '../lib/buttons.js';
-import '../lib/level-link.js'; // Games links leave through the level's tiles
+import '../lib/games-link.js'; // links to Games clear this page first
 import { sound } from './sound.js';
 
-const ORDER = ['ink', 'light', 'matter', 'fork'];
-// The story plays itself: once a scene is fully up it holds this long (ms), then cuts to the next.
-// All in, Act III opens about 23 seconds after the page does.
-const HOLD = { ink: 3800, light: 3200 };
+const ORDER = ['ink', 'matter', 'fork'];
+// The first act plays itself: once the page is typed it holds this long (ms), then moves on to the second.
+const HOLD = { ink: 3200 };
 // Names in the address bar.
-const SLUG = { light: 'in-frame', matter: 'interact', fork: 'finale' };
+const SLUG = { matter: 'interact', fork: 'finale' };
 const touch = matchMedia('(pointer: coarse)').matches;
 const HINTS = touch
   ? {
       ink: 'Tap to skip ahead',
-      light: 'Drag your light · Tap to skip ahead',
       matter: 'Swipe to knock · Tap to blast · Follow the thread',
       fork: 'Choose a thread',
     }
   : {
       ink: 'Click to skip ahead',
-      light: 'Move your light · Click to skip ahead',
       matter: 'Sweep to knock · Click to blast · Follow the thread',
       fork: 'Choose a thread',
     };
@@ -35,21 +31,20 @@ const indicator = document.querySelectorAll('.acts [data-go]');
 const pauseBtn = document.querySelector('.pause');
 const soundBtn = document.querySelector('.sound-toggle');
 
-let act3 = null;
-const loadAct3 = () =>
-  (act3 ??= import('./act3.js').then(({ createAct3 }) =>
-    createAct3(sections.matter, { reducedMotion, onWin: () => go('fork') }),
+let act2 = null;
+const loadAct2 = () =>
+  (act2 ??= import('./act2.js').then(({ createAct2 }) =>
+    createAct2(sections.matter, { reducedMotion, onWin: () => go('fork') }),
   ));
 
 const finale = createFinale(sections.fork);
 const acts = {
   ink: createAct1(sections.ink, { reducedMotion }),
-  light: createAct2(sections.light, { reducedMotion }),
-  matter: { enter: (line) => loadAct3().then((a) => a.enter(line)), leave: () => loadAct3().then((a) => a.leave()), stop: () => act3?.then((a) => a.stop()) },
+  matter: { enter: (line) => loadAct2().then((a) => a.enter(line)), leave: () => loadAct2().then((a) => a.leave()), stop: () => act2?.then((a) => a.stop()) },
   fork: finale,
 };
 
-if (import.meta.env.DEV) window.__act3 = loadAct3; // for testing
+if (import.meta.env.DEV) window.__act2 = loadAct2; // for testing
 
 let current = null;
 let busy = false;
@@ -61,16 +56,14 @@ async function go(id, opts = {}) {
   play.total = 0;
   indicator.forEach((b) => b.style.setProperty('--p', ORDER.indexOf(b.dataset.go) < ORDER.indexOf(id) ? 1 : 0));
   const prev = current;
-  // Act I → II is a match cut: Act I goes dark around the thread and holds while Act II fades up on the same thread.
-  const hold = prev === 'ink' && id === 'light' && !reducedMotion;
-  // Act III → finale too: the thread on screen, wherever the visitor left it, becomes the trunk of the fork.
-  let line = prev === 'matter' && id === 'fork' && !reducedMotion ? (await loadAct3()).threadOnScreen() : null;
-  // And Act II → III: the thread slides through the dark to where Act III's lies.
-  const next = prev === 'light' && id === 'matter' && !reducedMotion ? loadAct3().then((a) => (line = a.threadOnScreen(true))) : null;
-  document.body.classList.toggle('dark', hold || prev === 'light'); // light text while the lamp is out
+  // The thread never breaks. Act II → finale: the thread on screen, wherever the visitor left it, becomes the
+  // trunk of the fork.
+  let line = prev === 'matter' && id === 'fork' && !reducedMotion ? (await loadAct2()).threadOnScreen() : null;
+  // Act I → II: the page clears and the thread slides to where Act II's lies.
+  const next = prev === 'ink' && id === 'matter' && !reducedMotion ? loadAct2().then((a) => (line = a.threadOnScreen(true))) : null;
   if (prev) {
     await acts[prev].leave?.(opts.at, next);
-    if (hold || next) {
+    if (next) {
       sections[prev].classList.add('hold');
       setTimeout(() => { sections[prev].classList.remove('hold'); acts[prev].stop(); }, 900);
     } else acts[prev].stop?.();
@@ -79,11 +72,9 @@ async function go(id, opts = {}) {
       setTimeout(() => sections.matter.classList.remove('hold'), 900);
     }
   }
-  if (id === 'matter' || id === 'light') loadAct3(); // warm up Three.js before it's needed
 
   for (const [key, el] of Object.entries(sections)) el.classList.toggle('active', key === id);
   document.body.dataset.act = id;
-  setTimeout(() => document.body.classList.remove('dark'), 800); // Act III's lights are up by then
   hint.textContent = HINTS[id];
   indicator.forEach((b) => b.setAttribute('aria-current', b.dataset.go === id ? 'step' : 'false'));
   current = id;
@@ -113,10 +104,10 @@ function clock(now) {
   if (!play.total || busy) return;
   if (!play.paused) play.t += Math.max(0, dt);
   setProgress(Math.min(1, play.t / play.total));
-  // Act III is heavy to set up: do it while the finished script page is just being read, not mid-animation.
+  // Act II is heavy to set up: do it while the finished script page is just being read, not mid-animation.
   if (current === 'ink' && !play.warmed && play.t > play.total - HOLD.ink + 1700) {
     play.warmed = true;
-    loadAct3().then((a) => a.warm());
+    loadAct2().then((a) => a.warm());
   }
   if (play.t >= play.total) go(ORDER[ORDER.indexOf(current) + 1]);
 }
@@ -138,15 +129,15 @@ const next = () => (current === 'ink' && skipTyping()) || go(ORDER[Math.min(ORDE
 const prev = () => go(ORDER[Math.max(0, ORDER.indexOf(current) - 1)]);
 
 // --- Input ---------------------------------------------------------------------
-// In Acts I and II a click anywhere cuts ahead. Act III owns its clicks (the red voxel ends it).
-// A drag is for smudging ink or moving the light, not for cutting.
+// In Act I a click anywhere cuts ahead. Act II owns its clicks (the red voxel ends it).
+// A drag is for smudging ink, not for cutting.
 let downAt = null;
 window.addEventListener('pointerdown', (e) => (downAt = { x: e.clientX, y: e.clientY }));
 document.querySelector('.stage').addEventListener('click', (e) => {
   if (e.target.closest('a, button, [role="button"]')) return;
   if (downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 10) return;
   if (current === 'ink' && skipTyping()) return;
-  if (current === 'ink' || current === 'light') go(ORDER[ORDER.indexOf(current) + 1], { at: { x: e.clientX, y: e.clientY } });
+  if (current === 'ink') go(ORDER[ORDER.indexOf(current) + 1], { at: { x: e.clientX, y: e.clientY } });
 });
 
 window.addEventListener('keydown', (e) => {
@@ -168,7 +159,6 @@ soundBtn.addEventListener('click', async () => {
   const on = await sound.toggle();
   soundBtn.setAttribute('aria-pressed', String(on));
   soundBtn.querySelector('span').textContent = on ? 'On' : 'Off';
-  if (on && current === 'light' && sections.light.classList.contains('lit')) sound.projector(true);
 });
 
 // Back from /games or /films via the browser: start clean.
@@ -186,7 +176,7 @@ function layout() {
 layout();
 window.addEventListener('resize', layout);
 
-// Deep links (#in-frame, #interact, #finale) start mid-story.
+// Deep links (#interact, #finale) start mid-story.
 const hash = location.hash.slice(1);
 const start = Object.keys(SLUG).find((id) => SLUG[id] === hash) ?? hash;
 requestAnimationFrame(clock);
@@ -211,7 +201,7 @@ function createFinale(section) {
     knot.setAttribute('r', home.r);
   }
 
-  // Take over Act III's thread exactly where it is on screen, then let it settle into the trunk.
+  // Take over Act II's thread exactly where it is on screen, then let it settle into the trunk.
   function pickUp(line) {
     const N = 90;
     const m = trunk.getScreenCTM();

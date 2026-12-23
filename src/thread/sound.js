@@ -6,7 +6,6 @@ let master = null;
 let enabled = false;
 let noiseBuffer = null;
 let scratchNode = null;
-let projectorNode = null;
 let pad = null;
 let lastTap = 0;
 
@@ -82,7 +81,7 @@ function loopNoise({ freq, q, gain, lfo = 0, lfoDepth = 0 }) {
   };
 }
 
-// A minor pentatonic in A, low and soft: the bed under Act III.
+// A minor pentatonic in A, low and soft: the bed under Act II.
 const SCALE = [220, 261.63, 293.66, 329.63, 392, 440, 523.25];
 
 export const sound = {
@@ -95,7 +94,6 @@ export const sound = {
       await ctx.resume();
     } else {
       this.scratch(false);
-      this.projector(false);
       pad?.stop(); pad = null;
       ctx?.suspend();
     }
@@ -109,20 +107,9 @@ export const sound = {
     if (on && !scratchNode) scratchNode = loopNoise({ freq: 5200, q: 0.8, gain: 0.05, lfo: 7, lfoDepth: 0.03 });
     if (!on && scratchNode) { scratchNode.stop(); scratchNode = null; }
   },
-  thud() {
-    noise({ type: 'lowpass', freq: 180, gain: 0.7, decay: 0.5 });
-    tone({ freq: 55, gain: 0.35, decay: 1.4 });
-  },
 
   // Act II
   click() { noise({ freq: 1800, q: 2, gain: 0.4, decay: 0.03 }); noise({ type: 'lowpass', freq: 300, gain: 0.2, decay: 0.08, at: 0.02 }); },
-  projector(on) {
-    if (!enabled) return;
-    if (on && !projectorNode) projectorNode = loopNoise({ freq: 900, q: 1.5, gain: 0.07, lfo: 18, lfoDepth: 0.05 });
-    if (!on && projectorNode) { projectorNode.stop(); projectorNode = null; }
-  },
-
-  // Act III
   rise() {
     SCALE.slice(0, 5).forEach((f, i) => tone({ freq: f / 2, type: 'triangle', gain: 0.06, attack: 0.4, decay: 3, at: i * 0.35 }));
   },

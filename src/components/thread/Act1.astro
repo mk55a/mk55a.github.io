@@ -1,6 +1,6 @@
 ---
 // Act I · Ink — the writer. A page of script types itself; on its last line a red thread crawls in from off the page.
-// Leaving: the lamp goes out and only the thread stays lit (a match cut into Act II, where it becomes film leader).
+// Leaving: the writing clears and the thread slides on into Act II.
 import { THREAD_INK } from '../../thread/paths.js';
 
 // kind sets screenplay indents: heading/action at the margin, character cue, parenthetical and dialogue indented.
@@ -46,10 +46,7 @@ const indent = { trans: 210, heading: 210, action: 210, char: 640, paren: 560, d
       <text x="150" y="852" class="t-act t-italic" fill="#0A0A0A">Ink</text>
     </g>
 
-    <!-- the lamp goes out: everything but the thread falls into the dark -->
-    <rect class="lamp" x="-2000" y="-2000" width="5600" height="4900" fill="#0A0A0A" />
-
-    <!-- the red thread, crawling in from off the page; Act II's film leader starts from exactly this shape -->
+    <!-- the red thread, crawling in from off the page -->
     <g class="thread-g">
       <path id="ink-thread" d={THREAD_INK} fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round" filter="url(#rough)" />
     </g>

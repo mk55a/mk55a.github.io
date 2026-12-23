@@ -1,6 +1,6 @@
 # The Red Thread
 
-My portfolio: a short interactive story in three acts that ends at a fork, Games or Films.
+My portfolio: a short interactive story in two acts that ends at a fork, Games or Films.
 
 Live at https://mk55a.github.io
 

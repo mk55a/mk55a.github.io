@@ -1,10 +1,8 @@
 // Act I · Ink. Types the opening page of a script (a click skips to the end of it). On the line
 // "starts to move" the red thread crawls in from off the page. The cursor leaves wet ink.
-// Leaving: the lamp goes out. Everything falls into the dark except the thread, which Act II picks up
-// in exactly the same place: a match cut.
+// Leaving: the writing clears off the page and the thread slides to where Act II's lies.
 import { sound } from './sound.js';
-
-const PAPER = '#ECE7DC';
+import { THREAD_INK, lineBetween, pointsFor, pointsOf } from './paths.js';
 
 export function createAct1(section, { reducedMotion }) {
   const canvas = section.querySelector('.ink-canvas');
@@ -16,6 +14,7 @@ export function createAct1(section, { reducedMotion }) {
   let timers = [];
   let typing = false; // the page is still being typed
   let raf = 0;
+  let slideRaf = 0;
   let last = null;
   let dpr = 1;
 
@@ -34,8 +33,11 @@ export function createAct1(section, { reducedMotion }) {
   function reset() {
     clearTimers();
     cancelAnimationFrame(raf);
+    cancelAnimationFrame(slideRaf);
+    thread.setAttribute('d', THREAD_INK);
+    thread.style.strokeWidth = thread.style.filter = '';
     lines.forEach((t) => (t.textContent = ''));
-    section.classList.remove('titled', 'lamp-out');
+    section.classList.remove('titled', 'clearing');
     thread.style.transition = 'none';
     thread.style.strokeDasharray = `${threadLength}`;
     thread.style.strokeDashoffset = `${threadLength}`;
@@ -49,6 +51,26 @@ export function createAct1(section, { reducedMotion }) {
     thread.style.transition = instant || reducedMotion ? 'none' : 'stroke-dashoffset 1.8s cubic-bezier(0.45, 0, 0.25, 1)';
     thread.style.strokeDashoffset = '0';
     if (!instant) sound.scratch(true), timers.push(setTimeout(() => sound.scratch(false), 1800));
+  }
+
+  // The thread moves from the foot of the page to where Act II's lies on screen.
+  function slide(line, ms, done) {
+    thread.style.filter = 'none'; // Act II's thread is clean-edged
+    thread.style.strokeDasharray = 'none';
+    const from = pointsOf(thread, 90);
+    const to = pointsFor(thread, line.points, 90);
+    const m = thread.getScreenCTM();
+    const w = line.width / Math.hypot(m.a, m.b);
+    const start = performance.now();
+    const step = (t) => {
+      const k = Math.min(1, Math.max(0, (t - start) / ms));
+      const e = k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
+      thread.setAttribute('d', lineBetween(from, to, e));
+      thread.style.strokeWidth = 5 + (w - 5) * e;
+      if (k < 1) slideRaf = requestAnimationFrame(step);
+      else done();
+    };
+    slideRaf = requestAnimationFrame(step);
   }
 
   // The script page: quick typing, a beat between lines, longer where the script asks for a pause.
@@ -146,8 +168,8 @@ export function createAct1(section, { reducedMotion }) {
       return skipToEnd();
     },
 
-    // The lamp goes out; only the thread stays lit.
-    leave() {
+    // next: a promise of where Act II's thread is on screen, when that is where we are going
+    leave(_at, next) {
       skipToEnd();
       clearTimers();
       unlisten();
@@ -155,9 +177,9 @@ export function createAct1(section, { reducedMotion }) {
       last = null;
       thread.style.transition = 'none';
       thread.style.strokeDashoffset = '0';
-      section.classList.add('lamp-out');
-      sound.click();
-      return new Promise((r) => setTimeout(r, reducedMotion ? 0 : 1300));
+      if (!next) return Promise.resolve();
+      section.classList.add('clearing');
+      return new Promise((r) => { timers.push(setTimeout(async () => slide(await next, 1000, r), 250)); });
     },
 
     stop() {
@@ -170,4 +192,3 @@ export function createAct1(section, { reducedMotion }) {
   };
 }
 
-export { PAPER };

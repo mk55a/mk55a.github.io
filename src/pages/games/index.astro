@@ -20,8 +20,9 @@ const sourceLink = (p) => p.data.links.find((l) => l.kind === 'source');
   description="Software engineer, game developer and SDK engineer. Featured projects, shipped games, case studies and resume."
   section="games"
 >
-  <!-- Entering Games from anywhere else plays the level intro (lib/level-intro.js). Coming back from a case study,
-       using the back button or following a link to one section goes straight to the page. -->
+  <!-- Entering Games from anywhere else, the page loads in: outlines and bars first, then the real thing, as the red
+       line under the header runs to 100%. Coming back from a case study, using the back button or following a link
+       to one section goes straight to the page. -->
   <script is:inline slot="head">
     (function () {
       var nav = performance.getEntriesByType('navigation')[0];
@@ -29,8 +30,8 @@ const sourceLink = (p) => p.data.links.find((l) => l.kind === 'source');
       var inside = from && from.origin === location.origin && from.pathname.indexOf('/games') === 0;
       if (inside || location.hash || (nav && nav.type === 'back_forward') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       var c = document.documentElement.classList;
-      c.add('level-intro');
-      setTimeout(function () { if (!window.__levelIntro) c.remove('level-intro'); }, 3000);
+      c.add('loading');
+      setTimeout(function () { c.remove('loading'); }, 5000); // if the script that ends it never arrives
     })();
   </script>
 
@@ -226,15 +227,62 @@ const sourceLink = (p) => p.data.links.find((l) => l.kind === 'source');
 </Page>
 
 <script>
-  import { playIntro } from '../../lib/level-intro.js';
-  playIntro();
+  import '../../lib/games-load.js';
 </script>
 
 <style is:global>
-  html.level-intro { background: #0A0A0A; }
-  html.level-intro:not(.level-open) body::before { content: ''; position: fixed; inset: 0; z-index: 99; background: #0A0A0A; }
-  html.level-intro:not(.level-landed) .site-nav .name-link i { visibility: hidden; } /* it is out playing */
-  canvas.level { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 100; cursor: pointer; }
+  /* --- Loading in ---------------------------------------------------------------
+     One animation on the header drives the bar and the counter; everything else resolves on a delay to match. */
+  @property --at { syntax: '<number>'; inherits: true; initial-value: 0; }
+  @property --count { syntax: '<integer>'; inherits: true; initial-value: 0; }
+  @keyframes load { /* runs, catches, runs on, like the real thing */
+    0% { --at: 0; --count: 0; } 22% { --at: 31; --count: 31; } 34% { --at: 37; --count: 37; }
+    62% { --at: 74; --count: 74; } 76% { --at: 81; --count: 81; } 100% { --at: 100; --count: 100; }
+  }
+  .loading .site-nav { border-bottom-color: var(--line); animation: load 1.7s ease-in-out both; }
+  .loading .site-nav::before {
+    content: ''; position: absolute; left: 0; bottom: -1.5px; width: 100%; height: 1.5px; background: var(--red);
+    transform: scaleX(calc(var(--at) / 100)); transform-origin: left;
+  }
+  .loading .site-nav::after {
+    counter-reset: n var(--count); content: 'Loading ' counter(n) '%';
+    position: absolute; top: calc(100% + 12px); right: calc((100% - 150px) * (1 - var(--at) / 100)); width: 150px; padding-right: 20px; text-align: right;
+    font: 400 11px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--red); pointer-events: none;
+    animation: gone 0.25s 1.72s both;
+  }
+  @keyframes gone { to { opacity: 0; } }
+
+  /* the name is an outline that fills with ink */
+  .loading .hero h1 {
+    width: fit-content; padding-inline: 0.06em; margin-inline: -0.06em; color: transparent; -webkit-text-stroke: 1px rgba(10, 10, 10, 0.3);
+    background: linear-gradient(var(--ink), var(--ink)) no-repeat 0 0 / 0% 100%; background-clip: text; -webkit-background-clip: text;
+    animation: fill 0.95s cubic-bezier(0.5, 0, 0.3, 1) 0.2s both;
+  }
+  .loading .hero h1 em { color: inherit !important; }
+  @keyframes fill { to { background-size: 100% 100%; -webkit-text-stroke-color: transparent; } }
+  .loading .hero .kicker::before { transform-origin: left; animation: grow 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  @keyframes grow { from { transform: scaleX(0); } }
+
+  /* lines of text are bars, eaten from the left as the words come up */
+  .loading .hero .role, .loading .hero .summary {
+    --bar: var(--surface-2); background: repeating-linear-gradient(transparent 0 0.4lh, var(--bar) 0.4lh 0.68lh, transparent 0.68lh 1lh) no-repeat 100% 0 / 0% 100%;
+    animation: bars 0.4s cubic-bezier(0.5, 0, 0.3, 1) 0.6s backwards;
+  }
+  .loading .hero .summary { animation-name: bars, words; animation-duration: 0.4s, 0.35s; animation-delay: 0.8s, 1.1s; }
+  .loading .hero .role li { animation: words-o 0.35s 0.88s backwards; }
+  @keyframes bars { from { background-size: 100% 100%; } }
+  @keyframes words { from { color: transparent; } }
+  @keyframes words-o { from { opacity: 0; } }
+
+  /* buttons and numbers are blank blocks until their turn */
+  .loading .hero .btn { animation: solid 0.35s ease-out calc(1.05s + var(--n, 0) * 0.07s) backwards; }
+  .loading .hero .btn:nth-child(2) { --n: 1; } .loading .hero .btn:nth-child(3) { --n: 2; } .loading .hero .btn:nth-child(4) { --n: 3; }
+  .loading .hero .stats :is(dt, dd) { animation: words-o 0.35s calc(1.15s + var(--n, 0) * 0.09s) backwards; }
+  .loading .hero .stats div { animation: block 0.35s calc(1.15s + var(--n, 0) * 0.09s) backwards; }
+  .loading .hero .stats div:nth-child(2) { --n: 1; } .loading .hero .stats div:nth-child(3) { --n: 2; }
+  @keyframes solid { from { color: transparent; background-color: var(--surface-2); border-color: var(--surface-2); } }
+  @keyframes block { from { background-color: var(--surface-2); } }
+  .loading main > .section { animation: words-o 0.5s 1.35s backwards; }
 </style>
 
 <style>
@@ -256,7 +304,7 @@ const sourceLink = (p) => p.data.links.find((l) => l.kind === 'source');
     5% { color: var(--red); transform: translateY(-3px); }
     10% { color: var(--red); transform: none; }
   }
-  :global(html.level-intro) .role b { animation: none; } /* starts once the page is in view */
+  :global(html.loading) .role b { animation: none; } /* starts once the page is in view */
   @media (prefers-reduced-motion: reduce) { .role b { animation: none; } }
   .summary { max-width: 62ch; font-family: var(--text); font-size: 22px; line-height: 1.5; color: var(--ink-soft); margin: 22px 0 0; text-wrap: pretty; }
   .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }

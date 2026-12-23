@@ -53,8 +53,8 @@ const { dot, caption = '← Home' } = Astro.props;
       link.classList.add('peek');
       setTimeout(() => link.classList.remove('peek'), 2600);
     }, 500);
-    // On Games, wait for the level intro to finish.
-    if (document.documentElement.classList.contains('level-intro')) addEventListener('level-done', peek, { once: true });
+    // On Games, wait for the page to finish loading in.
+    if (document.documentElement.classList.contains('loading')) addEventListener('page-loaded', peek, { once: true });
     else peek();
   }
 </script>

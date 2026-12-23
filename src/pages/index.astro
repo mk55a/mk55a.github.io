@@ -1,5 +1,5 @@
 ---
-// "The Red Thread": the homepage as a short film in three acts — ink, in frame, interact — ending at a fork.
+// "The Red Thread": the homepage as a short film in two acts — ink, interact — ending at a fork.
 import '@fontsource/instrument-serif/400.css';
 import '@fontsource/instrument-serif/400-italic.css';
 import '@fontsource/courier-prime/400.css';
@@ -8,7 +8,6 @@ import NameLink from '../components/NameLink.astro';
 import NavTabs from '../components/NavTabs.astro';
 import Defs from '../components/thread/Defs.astro';
 import Act1 from '../components/thread/Act1.astro';
-import Act2 from '../components/thread/Act2.astro';
 import Finale from '../components/thread/Finale.astro';
 ---
 
@@ -16,7 +15,7 @@ import Finale from '../components/thread/Finale.astro';
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Anudeep Mareedu: writer, filmmaker and game developer. An interactive story in three acts." />
+    <meta name="description" content="Anudeep Mareedu: writer, filmmaker and game developer. An interactive story in two acts." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Anudeep Mareedu — Games &amp; Films</title>
   </head>
@@ -34,10 +33,9 @@ import Finale from '../components/thread/Finale.astro';
     <main class="stage">
       <h1 class="visually-hidden">Anudeep Mareedu — writer, filmmaker and game developer</h1>
       <Act1 />
-      <Act2 />
-      <section class="act act-matter" data-act="matter" aria-label="Act three: interact">
+      <section class="act act-matter" data-act="matter" aria-label="Act two: interact">
         <canvas aria-hidden="true"></canvas>
-        <p class="act-title-html" aria-hidden="true">III. <em>Interact</em></p>
+        <p class="act-title-html" aria-hidden="true">II. <em>Interact</em></p>
         <button type="button" class="rebuild">Rebuild <span aria-hidden="true">↺</span></button>
         <button type="button" class="skip" data-go="fork">Continue <span aria-hidden="true">→</span></button>
       </section>
@@ -48,8 +46,7 @@ import Finale from '../components/thread/Finale.astro';
     <nav class="acts" aria-label="Acts">
       <button type="button" class="pause" aria-label="Pause the story"><svg viewBox="0 0 12 12" width="12" height="12" fill="currentColor" aria-hidden="true"><path class="bars" d="M2 1h3v10H2zM7 1h3v10H7z" /><path class="tri" d="M2.5 1l8 5-8 5z" /></svg></button>
       <button type="button" data-go="ink" aria-label="Act one: Ink">I</button>
-      <button type="button" data-go="light" aria-label="Act two: In Frame">II</button>
-      <button type="button" data-go="matter" aria-label="Act three: Interact">III</button>
+      <button type="button" data-go="matter" aria-label="Act two: Interact">II</button>
       <button type="button" data-go="fork" aria-label="Finale">✦</button>
     </nav>
 
@@ -69,10 +66,9 @@ import Finale from '../components/thread/Finale.astro';
         --ui: var(--ink);
         --ui-inv: var(--bone);
       }
-      body[data-act='light'], body.dark { --ui: var(--bone); --ui-inv: var(--ink); }
 
       * { box-sizing: border-box; }
-      html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); }
+      html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper); }
       body { font-family: var(--mono); color: var(--ui); -webkit-font-smoothing: antialiased; }
       .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
       :focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
@@ -118,12 +114,11 @@ import Finale from '../components/thread/Finale.astro';
       .act.active { opacity: 1; visibility: visible; transition: opacity 0.7s; }
       /* the first act is simply there when the page opens: no fade up from black */
       .boot .act.active { transition: none; }
-      /* Act I → II match cut: Act I holds (dark, thread lit) under Act II while it fades in on the same thread */
+      /* the act being left holds underneath while the next fades in over the same thread */
       .act.hold { opacity: 1; visibility: visible; transition: none; }
       .act-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
       .act-ink { background: var(--paper); cursor: crosshair; }
-      .act-light { background: var(--ink); cursor: crosshair; }
-      .act-matter { background: var(--ink); }
+      .act-matter { background: #E4E0D8; }
       .act-fork { background: var(--bone); }
 
       .type-script text, .type-script { font-family: var(--type); font-size: 24px; letter-spacing: 0.02em; }
@@ -140,45 +135,11 @@ import Finale from '../components/thread/Finale.astro';
       /* --- Act I · Ink ----------------------------------------------------------- */
       .ink-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
       .act-ink .margin { opacity: 0.6; }
-      /* the lamp goes out: the page falls into the dark, the thread stays lit */
-      .act-ink .lamp { opacity: 0; pointer-events: none; }
-      .act-ink.lamp-out .lamp { opacity: 1; transition: opacity 1.1s cubic-bezier(0.5, 0, 0.6, 1); }
-      .act-ink .ink-canvas { transition: opacity 0.8s; }
-      .act-ink.lamp-out .ink-canvas { opacity: 0; }
-      .act-ink.lamp-out { cursor: default; }
+      /* leaving: the writing clears, only the thread stays */
+      .act-ink.clearing .script, .act-ink.clearing .margin, .act-ink.clearing .act-title, .act-ink.clearing .ink-canvas { opacity: 0; transition: opacity 0.4s ease-out; }
+      .act-ink.clearing { cursor: default; }
 
-      /* --- Act II · In Frame --------------------------------------------------------- */
-      .act-light .tally, .act-light .beam, .act-light .screen { opacity: 0; }
-      .act-light.tally-on .tally { opacity: 1; transition: opacity 0.15s; }
-      /* the film leader: sprocket marks run along it while the film feeds */
-      .act-light .leader-run { opacity: 0; transition: opacity 0.4s; }
-      .act-light.rolling .leader-run { opacity: 0.5; animation: feed 0.5s linear infinite; }
-      .act-light.runout .leader-run { opacity: 0; animation: none; transition: opacity 0.2s; }
-      @keyframes feed { to { stroke-dashoffset: -25; } }
-      /* the film runs out: an empty gate throws white light, the reels spin loose */
-      .act-light .flare { opacity: 0; }
-      .act-light.runout .flare { opacity: 1; transition: opacity 0.12s 0.85s; }
-      .act-light.runout .beam polygon:first-child { opacity: 1; transition: opacity 0.12s 0.85s; }
-      .act-light.runout .reel { animation-duration: 0.35s; }
-      /* everything in the room goes dark but the thread: Act III picks it up */
-      .act-light .act-title { transition: opacity 0.9s ease; }
-      .act-light.blackout .act-title { opacity: 0; }
-      .act-light.blackout .scene > :not(.leader) { opacity: 0; transition: opacity 0.7s ease; }
-      .act-light.lit .beam, .act-light.lit .screen { animation: flicker-on 0.9s linear forwards; }
-      @keyframes flicker-on {
-        0% { opacity: 0; } 8% { opacity: 0.8; } 14% { opacity: 0.1; } 26% { opacity: 0.9; } 32% { opacity: 0.35; } 46% { opacity: 1; } 100% { opacity: 1; }
-      }
-      .act-light.rolling .strip { animation: roll 14s linear infinite; }
-      @keyframes roll { to { transform: translateX(-600px); } }
-      .act-light.rolling .reel { animation: spin 1.4s linear infinite; }
-      @keyframes spin { to { transform: rotate(360deg); } }
-      .act-light.lit .dust circle { animation: drift 7s ease-in-out infinite alternate; }
-      @keyframes drift { to { transform: translate(8px, -12px); } }
-      .act-light.lit.cut .beam, .act-light.lit.cut .screen { animation: none; opacity: 0; transition: opacity 0.12s; }
-      .act-light.cut .tally { opacity: 0; transition: opacity 0.3s 0.2s; }
-      .act-light.cut .strip, .act-light.cut .reel { animation-play-state: paused; }
-
-      /* --- Act III · Interact ------------------------------------------------------- */
+      /* --- Act II · Interact ------------------------------------------------------- */
       .act-matter canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
       .skip, .rebuild {
         position: absolute; right: clamp(16px, 4.4vw, 70px); top: clamp(72px, 9.6vw, 116px); min-width: 138px; height: 44px; padding: 0 16px;
@@ -203,7 +164,7 @@ import Finale from '../components/thread/Finale.astro';
       .act-fork .fork-trunk, .act-fork .fork-branch { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-width 0.3s, opacity 0.3s; }
       .act-fork.drawn .fork-trunk { stroke-dashoffset: 0; transition: stroke-dashoffset 1.1s ease-out, stroke-width 0.3s; }
       .act-fork.drawn .fork-branch { stroke-dashoffset: 0; transition: stroke-dashoffset 0.9s ease-out 0.9s, stroke-width 0.3s, opacity 0.3s; }
-      /* Arriving from Act III the trunk is already there: it is Act III's thread, and its red voxel is the knot. */
+      /* Arriving from Act II the trunk is already there: it is Act II's thread, and its red voxel is the knot. */
       .act-fork.from-thread .fork-trunk { stroke-dasharray: none; stroke-dashoffset: 0; transition: none; }
       .act-fork.from-thread .fork-knot { opacity: 1; transition: none; }
       .act-fork.from-thread.drawn .fork-branch { transition-delay: 0s; }
@@ -229,10 +190,8 @@ import Finale from '../components/thread/Finale.astro';
       .portrait .act-ink .k-char { transform: translateX(-220px); }
       .portrait .act-ink .k-paren { transform: translateX(-200px); }
       .portrait .act-ink .k-cut { transform: translateX(-540px); }
-      /* the thread sits where Act II's scene puts it, so the match cut holds on phones too */
       .portrait .act-ink .thread-g { transform: translate(-130px, 485px) scale(0.7); }
       .portrait .act-svg .act-title { transform: translateY(693px); }
-      .portrait .act-light .scene { transform: translate(-130px, 485px) scale(0.7); }
       .portrait .act-fork .fork-name { transform: translate(0, 60px); }
       .portrait .act-fork .fork-body { transform: translate(-420px, 350px); }
       .portrait .act-fork .t-small { font-size: 21px; letter-spacing: 0.04em; }
