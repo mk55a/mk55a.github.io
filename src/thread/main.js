@@ -1,28 +1,26 @@
-// The sequencer: plays Act I by itself and stops at Act II, where the visitor plays.
+// The sequencer: plays Act I by itself and stops at Act II, where the visitor plays. Act II leads to /about.
 // Handles the pause button and click / keyboard / tab navigation,
 // and swaps the UI colours to suit each act. Act II (Three.js, act2.js) loads only when it's near.
 import { createAct1 } from './act1.js';
-import { lineBetween, pointsFor, pointsOf } from './paths.js';
+import { toAbout } from './to-about.js';
 import '../lib/buttons.js';
 import '../lib/games-link.js'; // links to Games clear this page first
 import { sound } from './sound.js';
 
-const ORDER = ['ink', 'matter', 'fork'];
+const ORDER = ['ink', 'matter'];
 // The first act plays itself: once the page is typed it holds this long (ms), then moves on to the second.
 const HOLD = { ink: 3200 };
 // Names in the address bar.
-const SLUG = { matter: 'interact', fork: 'finale' };
+const SLUG = { matter: 'interact' };
 const touch = matchMedia('(pointer: coarse)').matches;
 const HINTS = touch
   ? {
       ink: 'Tap to skip ahead',
       matter: 'Swipe to knock · Tap to blast · Follow the thread',
-      fork: 'Choose a thread',
     }
   : {
       ink: 'Click to skip ahead',
       matter: 'Sweep to knock · Click to blast · Follow the thread',
-      fork: 'Choose a thread',
     };
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sections = Object.fromEntries(ORDER.map((id) => [id, document.querySelector(`section[data-act="${id}"]`)]));
@@ -34,14 +32,12 @@ const soundBtn = document.querySelector('.sound-toggle');
 let act2 = null;
 const loadAct2 = () =>
   (act2 ??= import('./act2.js').then(({ createAct2 }) =>
-    createAct2(sections.matter, { reducedMotion, onWin: () => go('fork') }),
+    createAct2(sections.matter, { reducedMotion, onWin: () => about() }),
   ));
 
-const finale = createFinale(sections.fork);
 const acts = {
   ink: createAct1(sections.ink, { reducedMotion }),
   matter: { enter: (line) => loadAct2().then((a) => a.enter(line)), leave: () => loadAct2().then((a) => a.leave()), stop: () => act2?.then((a) => a.stop()) },
-  fork: finale,
 };
 
 if (import.meta.env.DEV) window.__act2 = loadAct2; // for testing
@@ -56,9 +52,7 @@ async function go(id, opts = {}) {
   play.total = 0;
   indicator.forEach((b) => b.style.setProperty('--p', ORDER.indexOf(b.dataset.go) < ORDER.indexOf(id) ? 1 : 0));
   const prev = current;
-  // The thread never breaks. Act II → finale: the thread on screen, wherever the visitor left it, becomes the
-  // trunk of the fork.
-  let line = prev === 'matter' && id === 'fork' && !reducedMotion ? (await loadAct2()).threadOnScreen() : null;
+  let line = null;
   // Act I → II: the page clears and the thread slides to where Act II's lies.
   const next = prev === 'ink' && id === 'matter' && !reducedMotion ? loadAct2().then((a) => (line = a.threadOnScreen(true))) : null;
   if (prev) {
@@ -67,10 +61,6 @@ async function go(id, opts = {}) {
       sections[prev].classList.add('hold');
       setTimeout(() => { sections[prev].classList.remove('hold'); acts[prev].stop(); }, 900);
     } else acts[prev].stop?.();
-    if (line && prev === 'matter') {
-      sections.matter.classList.add('hold');
-      setTimeout(() => sections.matter.classList.remove('hold'), 900);
-    }
   }
 
   for (const [key, el] of Object.entries(sections)) el.classList.toggle('active', key === id);
@@ -125,7 +115,20 @@ pauseBtn.addEventListener('click', () => {
   pauseBtn.setAttribute('aria-label', play.paused ? 'Play the story' : 'Pause the story');
 });
 
-const next = () => (current === 'ink' && skipTyping()) || go(ORDER[Math.min(ORDER.length - 1, ORDER.indexOf(current) + 1)]);
+// The story ends on the About page. The thread never breaks: it goes along, from wherever the visitor left it.
+async function about() {
+  if (busy) return;
+  busy = true;
+  sound.chord();
+  toAbout(current === 'matter' ? (await loadAct2()).threadOnScreen() : null);
+}
+document.querySelectorAll('a[href="/about"]').forEach((a) => a.addEventListener('click', (e) => {
+  if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  about();
+}));
+
+const next = () => (current === 'ink' && skipTyping()) || (current === 'matter' ? about() : go('matter'));
 const prev = () => go(ORDER[Math.max(0, ORDER.indexOf(current) - 1)]);
 
 // --- Input ---------------------------------------------------------------------
@@ -153,7 +156,6 @@ document.querySelector('.name-link').addEventListener('click', (e) => {
   go('ink');
 });
 indicator.forEach((b) => b.addEventListener('click', () => go(b.dataset.go)));
-document.querySelector('.act-matter .skip').addEventListener('click', () => go('fork'));
 
 soundBtn.addEventListener('click', async () => {
   const on = await sound.toggle();
@@ -176,85 +178,9 @@ function layout() {
 layout();
 window.addEventListener('resize', layout);
 
-// Deep links (#interact, #finale) start mid-story.
+// The deep link #interact starts mid-story. (#finale was a screen of its own once; About took its place.)
 const hash = location.hash.slice(1);
 const start = Object.keys(SLUG).find((id) => SLUG[id] === hash) ?? hash;
+if (hash === 'finale') location.replace('/about/');
 requestAnimationFrame(clock);
 go(ORDER.includes(start) ? start : 'ink');
-
-// --- Finale ----------------------------------------------------------------------
-function createFinale(section) {
-  const trunk = section.querySelector('.fork-trunk');
-  const knot = section.querySelector('.fork-knot');
-  const home = { d: trunk.getAttribute('d'), x: 600, y: 456, r: 9, w: 5 };
-  let raf = 0;
-  let timer = 0;
-
-  function reset() {
-    cancelAnimationFrame(raf);
-    clearTimeout(timer);
-    trunk.setAttribute('d', home.d);
-    trunk.setAttribute('pathLength', '1');
-    trunk.style.strokeWidth = '';
-    knot.setAttribute('cx', home.x);
-    knot.setAttribute('cy', home.y);
-    knot.setAttribute('r', home.r);
-  }
-
-  // Take over Act II's thread exactly where it is on screen, then let it settle into the trunk.
-  function pickUp(line) {
-    const N = 90;
-    const m = trunk.getScreenCTM();
-    trunk.removeAttribute('pathLength');
-    const from = pointsFor(trunk, line.points, N);
-    const to = pointsOf(trunk, N);
-    const w = line.width / m.a;
-    const r = line.voxel / m.a;
-    const draw = (e) => {
-      trunk.setAttribute('d', lineBetween(from, to, e));
-      trunk.style.strokeWidth = w + (home.w - w) * e;
-      knot.setAttribute('cx', from[N][0] + (to[N][0] - from[N][0]) * e);
-      knot.setAttribute('cy', from[N][1] + (to[N][1] - from[N][1]) * e);
-      knot.setAttribute('r', r + (home.r - r) * Math.min(1, e * 1.6));
-    };
-    draw(0);
-    section.classList.add('from-thread');
-    // the glass fades to paper first; then the line moves
-    timer = setTimeout(() => {
-      const start = performance.now();
-      const step = (now) => {
-        const k = Math.min(1, Math.max(0, (now - start) / 1300));
-        draw(k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2);
-        if (k < 1) { raf = requestAnimationFrame(step); return; }
-        section.classList.add('drawn');
-      };
-      raf = requestAnimationFrame(step);
-    }, 650);
-  }
-
-  const replay = section.querySelector('.fork-replay');
-  const links = section.querySelectorAll('.fork-link');
-  links.forEach((a) => {
-    const on = () => section.classList.add(`hover-${a.dataset.branch}`);
-    const off = () => section.classList.remove(`hover-${a.dataset.branch}`);
-    a.addEventListener('pointerenter', on);
-    a.addEventListener('pointerleave', off);
-    a.addEventListener('focus', on);
-    a.addEventListener('blur', off);
-  });
-  const doReplay = () => go('ink');
-  replay.addEventListener('click', doReplay);
-  replay.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); doReplay(); } });
-
-  return {
-    enter(line) {
-      reset();
-      section.classList.remove('drawn', 'from-thread');
-      if (line) pickUp(line);
-      else requestAnimationFrame(() => requestAnimationFrame(() => section.classList.add('drawn')));
-      sound.chord();
-    },
-    leave() { return Promise.resolve(); },
-    stop() { reset(); section.classList.remove('drawn', 'from-thread', 'hover-games', 'hover-films'); },
-  };
-}

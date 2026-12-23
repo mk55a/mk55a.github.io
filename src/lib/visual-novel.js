@@ -51,6 +51,7 @@ if (vn) {
     asks.forEach((b) => b.setAttribute('aria-current', String(b.dataset.ask === id)));
     asks[n].classList.add('seen');
     title.textContent = `Scene ${n + 1} — ${scenes[n].dataset.name}`;
+    vn.dispatchEvent(new Event('scene'));
     type(scenes[n]);
     if (still) finish();
   }
@@ -73,5 +74,7 @@ if (vn) {
     if (asks[+e.key - 1]) ask(asks[+e.key - 1].dataset.ask);
     if (e.key === 'Escape' && vn.classList.contains('answering')) questions();
   });
-  ask('who', true); // it opens on the first answer, with the questions beside it
+  // Coming from the story, the red thread lands first.
+  if (document.documentElement.classList.contains('arriving')) addEventListener('thread-arrived', () => ask('who', true), { once: true });
+  else ask('who', true); // it opens on the first answer, with the questions beside it
 }

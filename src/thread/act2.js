@@ -707,8 +707,8 @@ export function createAct2(section, { reducedMotion, onWin }) {
       canvas.removeEventListener('pointerup', onUp);
       section.classList.remove('over-red');
     },
-    // The thread as it is on screen now, in client pixels, from off-screen to the red voxel: the finale
-    // picks it up from here, and Act I leads into it (arriving). Until the world is built it ends at the pool.
+    // The thread as it is on screen now, in client pixels, from off-screen to the red voxel: the About
+    // page picks it up from here, and Act I leads into it (arriving). Until the world is built it ends at the pool.
     threadOnScreen(arriving) {
       if (arriving) { resize(); camera.updateMatrixWorld(); }
       else if (!made) return null;
