@@ -1,13 +1,44 @@
 ---
 // The site's main navigation, the same on the homepage and the inside pages.
-// Solid blocks with a red wipe on hover: they go somewhere, so they look unlike the outlined, magnetic
-// buttons, which do something. Resume is a download, so it is outlined. Colours: --ui and --ui-inv.
+// The three pages share one outlined strip, with red filling the page you are on and wiping in on hover.
+// Resume is a download, not a page, so it stands apart. Colours: --ui and --ui-inv.
 import { profile } from '../data/resume.js';
 import '../styles/nav-tabs.css';
 interface Props { section?: 'about' | 'games' | 'films' }
 const { section } = Astro.props;
 ---
+<div class="nav-strip">
 <a class="nav-tab" href="/about" aria-current={section === 'about' ? 'page' : undefined}>About</a>
 <a class="nav-tab" href="/games" aria-current={section === 'games' ? 'page' : undefined}>Games</a>
 <a class="nav-tab" href="/films" aria-current={section === 'films' ? 'page' : undefined}>Films</a>
+</div>
 <a class="nav-tab line" href={profile.resumePdf} download>Resume <span aria-hidden="true">↓</span></a>
+<script is:inline>
+  // Changing page: the tab that was red drains away as if the cursor had just left it, and the new one fills
+  // (unless it was already red under the cursor). Each page notes its red tabs as it closes.
+  (function () {
+    var tabs = document.querySelectorAll('.nav-tab');
+    var play = function () {
+      var was;
+      try { was = JSON.parse(sessionStorage.getItem('red-tabs')); } catch (e) {}
+      if (!was) return;
+      tabs.forEach(function (t) {
+        var red = was.indexOf(t.getAttribute('href')) > -1, now = t.hasAttribute('aria-current');
+        if (red === now) return;
+        t.classList.add(red ? 'was-red' : 'was-plain');
+        t.offsetWidth; // start from there
+        setTimeout(function () {
+          t.classList.add('changing');
+          t.classList.remove('was-red', 'was-plain');
+          setTimeout(function () { t.classList.remove('changing'); }, 700);
+        }, 90);
+      });
+    };
+    play();
+    addEventListener('pageshow', function (e) { if (e.persisted) play(); }); // back button
+    addEventListener('pagehide', function () {
+      var red = [].filter.call(tabs, function (t) { return t.matches('[aria-current], :hover, :focus-visible'); });
+      try { sessionStorage.setItem('red-tabs', JSON.stringify(red.map(function (t) { return t.getAttribute('href'); }))); } catch (e) {}
+    });
+  })();
+</script>

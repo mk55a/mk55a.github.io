@@ -175,7 +175,7 @@ const runs = (text: string) => text.split('*').map((t, i) => ({ red: i % 2 === 1
   @keyframes line { from { opacity: 0; transform: translateX(-20px); } }
   .live .scores div { padding: calc(2px + var(--k) * 0.045) 0; }
   .live .scores dd { font-size: calc(28px + var(--k) * 0.08); }
-  .live .after { transition: opacity 0.3s, visibility 0.3s; }
+  .live:not(.talking) .after { transition: opacity 0.3s, visibility 0.3s; }
   .live.talking .after { opacity: 0; visibility: hidden; }
   .live:not(.talking) .bar button { opacity: 0; visibility: hidden; }
   .live:not(.answering) .again { display: none; }

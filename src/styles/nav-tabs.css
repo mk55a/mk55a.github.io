@@ -1,17 +1,27 @@
+.nav-strip { display: inline-flex; overflow: hidden; border: 1px solid var(--ui); border-radius: 2px; background: var(--ui-inv); transition: background 0.6s, border-color 0.3s; }
 .nav-tab {
   position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; gap: 9px;
-  padding: 13px 20px; border: 1px solid var(--ui); border-radius: 2px; background: var(--ui); color: var(--ui-inv);
+  padding: 13px 20px; background: var(--ui-inv); color: var(--ui);
   font-family: var(--mono); font-size: 14px; letter-spacing: 0.12em; line-height: 1; text-transform: uppercase; text-decoration: none; white-space: nowrap;
   transition: background 0.6s, border-color 0.3s, color 0.3s;
 }
-.nav-tab.line { background: transparent; color: var(--ui); }
+.nav-strip .nav-tab + .nav-tab { border-left: 1px solid var(--ui); }
+.nav-tab.line { margin-left: 6px; border: 1px solid var(--ui); border-radius: 2px; }
 /* red rises from the bottom edge, and leaves through the top */
 .nav-tab::before {
   content: ''; position: absolute; z-index: -1; inset: -1px; background: var(--red);
   transform: scaleY(0); transform-origin: top; transition: transform 0.35s cubic-bezier(0.3, 0.8, 0.3, 1);
 }
 .nav-tab:hover::before, .nav-tab:focus-visible::before, .nav-tab[aria-current='page']::before { transform: none; transform-origin: bottom; }
-.nav-tab:hover, .nav-tab:focus-visible, .nav-tab[aria-current='page'] { color: #F7F4EE; border-color: var(--red); }
+.nav-tab:hover, .nav-tab:focus-visible, .nav-tab[aria-current='page'] { color: #F7F4EE; }
+.nav-tab.line:hover, .nav-tab.line:focus-visible { border-color: var(--red); }
+/* changing page (script in NavTabs.astro): where a tab starts from, then the same wipe, a little slower */
+.nav-tab.was-red, .nav-tab.was-red::before, .nav-tab.was-plain, .nav-tab.was-plain::before { transition: none; }
+.nav-tab.was-red { color: #F7F4EE; }
+.nav-tab.was-red::before { transform: none; }
+.nav-tab.was-plain:not(:hover) { color: var(--ui); }
+.nav-tab.was-plain:not(:hover)::before { transform: scaleY(0); }
+.nav-tab.changing::before { transition-duration: 0.55s; }
 @media (max-width: 700px) {
   .nav-tab { padding: 11px 10px; font-size: 11.5px; letter-spacing: 0.06em; }
   .nav-tab span { display: none; }
