@@ -21,25 +21,25 @@ export const stats = [
   { value: '~30M', label: 'monthly players reached' },
 ];
 
-// Notes only where the resume says what I did on that game.
+// Notes only where the resume says what I did on that game. play and appStore are the ids in each store;
+// art is the game's own Google Play banner.
 export const shippedGames = [
-  { title: 'Teacher Simulator', url: 'https://play.google.com/store/apps/details?id=com.syubestgames.teachersimulator' },
+  { title: 'Teacher Simulator', art: '/media/shipped/teacher-simulator.webp', play: 'com.syubestgames.teachersimulator', appStore: '1523627747' },
   {
-    title: 'Airport Security',
-    url: 'https://play.google.com/store/apps/details?id=com.sunsetgames.bordersecurity',
+    title: 'Airport Security', art: '/media/shipped/airport-security.webp', play: 'com.sunsetgames.bordersecurity', appStore: '1588094496',
     note: 'Localised into 25+ languages, including Hindi (Devanagari) in TextMeshPro',
   },
   {
-    title: 'Text and Fly',
-    url: 'https://play.google.com/store/apps/details?id=com.cheddarbox.slingshotquiz',
+    title: 'Text and Fly', art: '/media/shipped/text-and-fly.webp', play: 'com.cheddarbox.slingshotquiz', appStore: '1670392605',
     note: 'Native keyboard plugin; localised into 10+ languages',
   },
-  { title: 'Hunt and Seek', url: 'https://play.google.com/store/apps/details?id=com.kwalee.transformhunt' },
-  { title: "Let's Be Cops", url: 'https://play.google.com/store/apps/details?id=com.kwalee.letsbecops' },
-  { title: 'Draw It', url: 'https://play.google.com/store/apps/details?id=com.kwalee.drawit' },
-  { title: 'Queens Master', url: 'https://play.google.com/store/apps/details?id=com.kwalee.queenspuzzle' },
-  { title: 'RummyLegit', note: 'Real-money rummy; fixed live client issues at ~700 concurrent players' },
-  { title: 'Hyper Rush', note: 'Real-money skill games; Socket.IO matchmaking and multiplayer' },
+  { title: 'Hunt and Seek', art: '/media/shipped/hunt-and-seek.webp', play: 'com.kwalee.transformhunt', appStore: '1638904079' },
+  { title: "Let's Be Cops", art: '/media/shipped/lets-be-cops.webp', play: 'com.kwalee.letsbecops', appStore: '1533666452' },
+  { title: 'Draw It', art: '/media/shipped/draw-it.webp', play: 'com.kwalee.drawit', appStore: '1451505313' },
+  { title: 'Queens Master', art: '/media/shipped/queens-master.webp', play: 'com.kwalee.queenspuzzle', appStore: '6741799909' },
+  // These two came out as APKs on their own websites, so there is no store page to link to.
+  { title: 'RummyLegit', drawn: 'cards', note: 'Real-money rummy; fixed live client issues at ~700 concurrent players' },
+  { title: 'Hyper Rush', drawn: 'rush', note: 'Real-money skill games; Socket.IO matchmaking and multiplayer' },
 ];
 
 export const experience = [

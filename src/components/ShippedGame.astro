@@ -1,0 +1,64 @@
+---
+// One shipped game: its store banner, what I did on it, and a button to each store it is on.
+// Games that came out as an APK on their own website have no store page, so they get a drawn banner and a plain label.
+import Logo from './Logo.astro';
+interface Props { title: string; art?: string; note?: string; play?: string; appStore?: string; drawn?: 'cards' | 'rush' }
+const { title, art, note, play, appStore, drawn } = Astro.props;
+const playUrl = play && `https://play.google.com/store/apps/details?id=${play}`;
+const appUrl = appStore && `https://apps.apple.com/app/id${appStore}`;
+---
+
+<article class="shipped-game">
+  <div class="banner">
+    {art && <img src={art} width="800" height="391" alt="" loading="lazy" />}
+    {drawn === 'cards' && (
+      <svg viewBox="0 0 400 196" aria-hidden="true">
+        {[-24, -8, 8, 24].map((a, i) => (
+          <g class="fan" transform={`rotate(${a} 200 300)`}>
+            <rect x="170" y="50" width="64" height="92" rx="6" fill="#F7F4EE" stroke="#0A0A0A" stroke-width="1.5" />
+            <text x="179" y="74" font-size="22" fill={i % 2 ? '#C8102E' : '#0A0A0A'}>{['A', 'K', 'Q', 'J'][i]}</text>
+            <text x="202" y="120" font-size="36" text-anchor="middle" fill={i % 2 ? '#C8102E' : '#0A0A0A'}>{['♠', '♥', '♣', '♦'][i]}</text>
+          </g>
+        ))}
+      </svg>
+    )}
+    {drawn === 'rush' && (
+      <svg viewBox="0 0 400 196" aria-hidden="true">
+        <g class="lines" stroke="#F7F4EE" stroke-width="3" stroke-linecap="round" opacity="0.5">
+          <path d="M20 58h96M52 84h74M8 110h104M66 136h52" />
+        </g>
+        <path d="M222 26 150 108h42l-20 62 78-88h-44z" fill="#C8102E" />
+        <g fill="none" stroke="#F7F4EE" stroke-width="2.5"><circle cx="300" cy="66" r="17" /><circle cx="342" cy="130" r="17" /><path d="M309 81 333 115" stroke-dasharray="5 6" /></g>
+      </svg>
+    )}
+  </div>
+  <div class="info">
+    <h3>{title}</h3>
+    {note && <p>{note}</p>}
+    <div class="stores">
+      {playUrl && <a href={playUrl} target="_blank" rel="noopener" aria-label={`${title} on Google Play`}><Logo name="googleplay" size={16} />Google Play</a>}
+      {appUrl && <a href={appUrl} target="_blank" rel="noopener" aria-label={`${title} on the App Store`}><Logo name="appstore" size={16} />App Store</a>}
+      {!playUrl && !appUrl && <span><Logo name="android" size={16} />APK from its website</span>}
+    </div>
+  </div>
+</article>
+
+<style>
+  .shipped-game { height: 100%; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--bg); transition: border-color 0.2s; }
+  .banner { overflow: hidden; aspect-ratio: 800 / 391; background: #141312; border-bottom: 1px solid var(--line-strong); }
+  .banner img, .banner svg { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .banner text { font-family: var(--serif); }
+  .info { flex: 1; display: flex; flex-direction: column; padding: 16px 18px 18px; }
+  h3 { margin: 0; font-size: 28px; line-height: 1.05; }
+  p { margin: 6px 0 0; color: var(--ink-dim); font-size: 14px; line-height: 1.45; }
+  .stores { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 16px; }
+  .stores > * { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 12px; border: 1px solid var(--ink); border-radius: var(--radius); font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.04em; text-decoration: none; white-space: nowrap; }
+  .stores a { transition: background 0.2s, color 0.2s, border-color 0.2s; }
+  .stores a:hover, .stores a:focus-visible { background: var(--red); border-color: var(--red); color: var(--accent-ink); }
+  .stores span { border: 1px dashed var(--line-strong); color: var(--ink-dim); }
+  @media (hover: hover) {
+    .shipped-game:hover { border-color: var(--red); }
+    .shipped-game:hover .banner :is(img, svg) { transform: scale(1.05); }
+  }
+  @media (prefers-reduced-motion: reduce) { .banner img, .banner svg { transition: none; } }
+</style>

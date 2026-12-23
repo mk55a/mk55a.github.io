@@ -3,6 +3,7 @@ import Page from '../../layouts/Page.astro';
 import LockedButton from '../../components/LockedButton.astro';
 import Logo from '../../components/Logo.astro';
 import GameCard from '../../components/GameCard.astro';
+import ShippedGame from '../../components/ShippedGame.astro';
 import { profile, stats, shippedGames, experience, education, skills, otherSkills } from '../../data/resume.js';
 import { getProjects, getPosts, formatDate } from '../../lib/content.js';
 
@@ -111,25 +112,9 @@ const sourceLink = (p) => p.data.links.find((l) => l.kind === 'source');
     <div class="wrap">
       <div class="section-head">
         <h2 id="shipped-h">Shipped games</h2>
-        <span class="count">{shippedGames.length} titles</span>
       </div>
-      <ul class="shipped">
-        {shippedGames.map((g) => (
-          <li>
-            {g.url ? (
-              <a href={g.url} target="_blank" rel="noopener">
-                <span class="g-title">{g.title}</span>
-                {g.note && <span class="g-note">{g.note}</span>}
-                <span class="g-store">Google Play ↗</span>
-              </a>
-            ) : (
-              <div>
-                <span class="g-title">{g.title}</span>
-                {g.note && <span class="g-note">{g.note}</span>}
-              </div>
-            )}
-          </li>
-        ))}
+      <ul class="shipped" data-settle>
+        {shippedGames.map((g) => <li><ShippedGame {...g} /></li>)}
       </ul>
     </div>
   </section>
@@ -228,6 +213,7 @@ const sourceLink = (p) => p.data.links.find((l) => l.kind === 'source');
 
 <script>
   import '../../lib/games-load.js';
+  import '../../lib/settle.js';
 </script>
 
 <style is:global>
@@ -300,8 +286,8 @@ const sourceLink = (p) => p.data.links.find((l) => l.kind === 'source');
   /* A red glow glides through the roles from first letter to last, rests a moment, and comes round again. */
   .role b { display: inline-block; font-weight: inherit; animation: glow 4.4s linear calc(var(--i) * 36ms) infinite backwards; }
   @keyframes glow {
-    0%, 22%, 100% { color: var(--ink); -webkit-text-stroke: 0 #E5112F; }
-    4%, 15% { color: #E5112F; -webkit-text-stroke: 0.4px #E5112F; } /* a touch brighter and heavier than --red, so it pops at this size */
+    0%, 18%, 100% { color: var(--ink); }
+    5%, 10% { color: var(--red); }
   }
   :global(html.loading) .role b { animation: none; } /* starts once the page is in view */
   @media (prefers-reduced-motion: reduce) { .role b { animation: none; } }
@@ -328,17 +314,17 @@ const sourceLink = (p) => p.data.links.find((l) => l.kind === 'source');
   .project-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
 
   /* Shipped */
-  .shipped { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
-  .shipped li > * {
-    height: 100%; display: flex; flex-direction: column; gap: 6px; padding: 18px;
-    border: 1px solid var(--line-strong); border-radius: var(--radius); background: transparent; text-decoration: none;
+  #shipped { overflow-x: clip; }
+  .shipped { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  /* Scattered until scrolled to: see lib/settle.js */
+  .shipped :global(.shipped-game) {
+    --off: calc(1 - var(--k, 1));
+    transform: translate(calc(var(--dx) * var(--off)), calc(var(--dy) * var(--off))) rotate(calc(var(--r) * var(--off)));
+    opacity: calc(0.15 + 0.85 * var(--k, 1));
   }
-  .shipped a { transition: border-color 0.15s, background 0.15s; }
-  .shipped a:hover { border-color: var(--red); background: var(--surface); }
-  .shipped a:hover .g-title { color: var(--red); }
-  .g-title { font-family: var(--serif); font-size: 26px; line-height: 1.05; }
-  .g-note { color: var(--ink-dim); font-size: 14px; line-height: 1.45; }
-  .g-store { margin-top: auto; padding-top: 8px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+  .shipped li:nth-child(3n + 1) { --dx: -110px; --dy: 70px; --r: -9deg; }
+  .shipped li:nth-child(3n + 2) { --dx: 20px; --dy: 150px; --r: 4deg; }
+  .shipped li:nth-child(3n) { --dx: 120px; --dy: 90px; --r: 10deg; }
 
   /* Experience */
   .timeline { list-style: none; padding: 0; margin: 0; }
@@ -388,6 +374,7 @@ const sourceLink = (p) => p.data.links.find((l) => l.kind === 'source');
   @media (prefers-reduced-motion: reduce) { .reel img, .reel-play { transition: none; } }
 
   @media (max-width: 860px) {
+    .shipped { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .project { grid-template-columns: 1fr; gap: 20px; }
     .project:nth-child(even) :global(.game-card) { order: 0; }
     .job, .skills > div, .posts a { grid-template-columns: 1fr; gap: 6px; }
@@ -397,6 +384,8 @@ const sourceLink = (p) => p.data.links.find((l) => l.kind === 'source');
   @media (max-width: 560px) {
     .hero { padding: 48px 0 40px; }
     .stats { grid-template-columns: 1fr; }
+    .shipped { grid-template-columns: 1fr; }
+    .shipped li { --dy: 60px !important; }
     .summary { font-size: 19px; }
     .role { font-size: 13px; }
     .logos { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
