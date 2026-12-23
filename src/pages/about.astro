@@ -35,7 +35,7 @@ const runs = (text: string) => text.split('*').map((t, i) => ({ red: i % 2 === 1
   </script>
   <div class="about-page">
   <section class="wrap about">
-    <div class="head"><h1>About <em>me</em></h1><span class="count">A short visual novel</span></div>
+    <div class="head"><h1>III. <em>About me</em></h1></div>
 
     <div class="vn" data-vn data-scene="who">
       <p class="bar"><span data-title>Scene 1 — {scenes[0].title}</span><button type="button" data-skip>Skip <span aria-hidden="true">▸▸</span></button></p>
@@ -56,6 +56,7 @@ const runs = (text: string) => text.split('*').map((t, i) => ({ red: i % 2 === 1
               <p class="plate">Anudeep</p>
               <p class="say">{runs(s.say).map((r) => <span class:list={[{ red: r.red }]}>{r.words.map((w) => /^\s/.test(w) ? ' ' : <span class="w">{w}</span>)}</span>)}</p>
               <div class="after">
+                {s.go && <a class="btn primary" href={s.go[0]}>{s.go[1]} <span class="arrow">→</span></a>}
                 {s.contact && <a class="btn primary" href={profile.links.email}>Email me</a>}
                 {s.contact && <a class="btn" href={profile.resumePdf} download>Resume <span class="arrow down">↓</span></a>}
                 <button type="button" class="again" data-again>Ask something else <span aria-hidden="true">▾</span></button>
@@ -80,9 +81,8 @@ const runs = (text: string) => text.split('*').map((t, i) => ({ red: i % 2 === 1
 
 <style>
   .about { padding: 28px 0 44px; }
-  .head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+  .head { margin-bottom: 20px; }
   h1 { margin: 0; font-size: clamp(44px, 5vw, 60px); line-height: 1; letter-spacing: -0.01em; }
-  .count { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-dim); }
   .foot { margin: 14px 0 0; font-family: var(--mono); font-size: 12px; letter-spacing: 0.02em; color: var(--ink-dim); }
 
   /* --- The thread, tied to the name --- */
@@ -191,7 +191,6 @@ const runs = (text: string) => text.split('*').map((t, i) => ({ red: i % 2 === 1
   @media (max-width: 720px) {
     .about { padding: 24px 0 36px; }
     .foot { font-size: 11px; }
-    .head .count { display: none; }
     .vn { padding: 14px; }
     .say { font-size: 18.5px; line-height: 1.38; }
     .plate { left: 14px; top: -17px; font-size: 21px; padding: 6px 14px 8px; }

@@ -39,7 +39,6 @@ const sourceLink = (p) => p.data.links.find((l) => l.kind === 'source');
 
   <!-- Intro -------------------------------------------------------------- -->
   <section class="hero wrap">
-    <p class="kicker thread">01 — Games</p>
     <h1>{profile.name.split(' ')[0]} <em>{profile.name.split(' ').slice(1).join(' ')}</em></h1>
     <ul class="role">{roles.map((r) => (
       <li><span class="visually-hidden">{r.name}</span><span aria-hidden="true">{r.words.map((w, n) => <Fragment>{n > 0 && ' '}{w.map((l) => <b style={`--i:${l.i}`}>{l.ch}</b>)}</Fragment>)}</span></li>
@@ -255,8 +254,6 @@ const sourceLink = (p) => p.data.links.find((l) => l.kind === 'source');
   }
   .loading .hero h1 em { color: inherit !important; }
   @keyframes fill { to { background-size: 100% 100%; -webkit-text-stroke-color: transparent; } }
-  .loading .hero .kicker::before { transform-origin: left; animation: grow 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-  @keyframes grow { from { transform: scaleX(0); } }
 
   /* lines of text are bars, eaten from the left as the words come up */
   .loading .hero .role, .loading .hero .summary {
@@ -286,9 +283,6 @@ const sourceLink = (p) => p.data.links.find((l) => l.kind === 'source');
   .hero { position: relative; }
   .hero h1 { font-size: clamp(64px, 11vw, 136px); line-height: 1.02; letter-spacing: -0.015em; margin: 0; }
   .hero h1 em { display: block; color: var(--ink); margin-top: 0.04em; } /* clear of the p above the d */
-  /* The red thread from the homepage runs in from the left edge to the kicker. */
-  .kicker.thread { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
-  .kicker.thread::before { content: ''; height: 1.5px; width: max(40px, calc((100vw - 100%) / 2 + 40px)); margin-left: calc((100% - 100vw) / 2); background: var(--red); }
   .role { font-family: var(--mono); font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink); margin: 22px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 2px 0; }
   .role li { white-space: nowrap; }
   .role li:not(:last-child)::after { content: '·'; margin: 0 0.7em; color: var(--red); }
@@ -354,7 +348,7 @@ const sourceLink = (p) => p.data.links.find((l) => l.kind === 'source');
   .skills dt { font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim); }
   .skills dd { margin: 0; }
   .logos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 24px 12px; }
-  .logos li { display: grid; justify-items: center; align-content: start; gap: 10px; text-align: center; font-family: var(--mono); font-size: 11.5px; line-height: 1.3; color: var(--ink-dim); transition: color 0.2s; }
+  .logos li { display: grid; justify-items: start; align-content: start; gap: 10px; font-family: var(--mono); font-size: 11.5px; line-height: 1.3; color: var(--ink-dim); transition: color 0.2s; }
   .logos li :global(.logo) { color: var(--ink); transition: color 0.2s, transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1); }
   .logos li:hover { color: var(--ink); }
   .logos li:hover :global(.logo) { color: var(--red); transform: translateY(-3px); }

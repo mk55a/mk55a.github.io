@@ -31,7 +31,6 @@ const beam = (i: number) => `--bx:${[28, 68, 44, 80, 18][i % 5]}%;--by:${[24, 34
   </script>
 
   <section class="wrap hero">
-    <p class="kicker thread">02 — Films</p>
     <h1>Films{writing.length > 0 && <em> &amp; writing</em>}</h1>
     <p class="role">Writer · Filmmaker</p>
   </section>
@@ -251,8 +250,6 @@ const beam = (i: number) => `--bx:${[28, 68, 44, 80, 18][i % 5]}%;--by:${[24, 34
   }
   .loading .hero h1 em { color: inherit !important; }
   @keyframes fill { to { background-size: 100% 100%; -webkit-text-stroke-color: transparent; } }
-  .loading .hero .kicker::before { transform-origin: left; animation: grow 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-  @keyframes grow { from { transform: scaleX(0); } }
 
   /* every line of text starts as a bar of its own length, in its own place */
   .loading :is(.hero .role, .lead-meta > :not(.btn, .notes), .section-head > *, .index :is(.title, .line, .f, .r, .y)) {
@@ -278,8 +275,6 @@ const beam = (i: number) => `--bx:${[28, 68, 44, 80, 18][i % 5]}%;--by:${[24, 34
   .hero { padding: 72px 0 56px; }
   .hero h1 { font-size: clamp(64px, 11vw, 136px); line-height: 0.92; letter-spacing: -0.015em; margin: 0; }
   .hero h1 em { display: block; }
-  .kicker.thread { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
-  .kicker.thread::before { content: ''; height: 1.5px; width: max(40px, calc((100vw - 100%) / 2 + 40px)); margin-left: calc((100% - 100vw) / 2); background: var(--red); }
   .role { font-family: var(--mono); font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink); margin: 22px 0 0; }
 
   .empty { padding: 0 0 96px; display: grid; gap: 20px; justify-items: start; }
