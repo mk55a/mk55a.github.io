@@ -35,7 +35,15 @@ const runs = (text: string) => text.split('*').map((t, i) => ({ red: i % 2 === 1
   </script>
   <div class="about-page">
   <section class="wrap about">
-    <div class="head"><h1>III. <em>About me</em></h1></div>
+    <div class="head">
+      <h1>III. <em>About me</em></h1>
+      <!-- the first two acts, for anyone who came straight here -->
+      <nav class="acts" aria-label="Acts">
+        <a href="/" aria-label="Act one: Ink">I<span>. Ink</span></a>
+        <a href="/#interact" aria-label="Act two: Interact">II<span>. Interact</span></a>
+        <a href="/about" aria-label="Act three: About me" aria-current="step">III<span>. About me</span></a>
+      </nav>
+    </div>
 
     <div class="vn" data-vn data-scene="who">
       <p class="bar"><span data-title>Scene 1 — {scenes[0].title}</span><button type="button" data-skip>Skip <span aria-hidden="true">▸▸</span></button></p>
@@ -77,11 +85,22 @@ const runs = (text: string) => text.split('*').map((t, i) => ({ red: i % 2 === 1
 <script>
   import '../lib/visual-novel.js';
   import '../lib/about-thread.js';
+  // As on the homepage, the left arrow goes back an act.
+  addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' && !e.altKey && !e.metaKey && !e.ctrlKey && !e.shiftKey) location.href = '/#interact';
+  });
 </script>
 
 <style>
   .about { padding: 28px 0 44px; }
-  .head { margin-bottom: 20px; }
+  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+  /* the homepage's guide: I and II are behind you, III is here */
+  .acts { display: flex; gap: 10px; }
+  .acts a { position: relative; min-width: 38px; padding: 11px 4px 10px; font-family: var(--serif); font-size: 19px; line-height: 1; text-align: center; text-decoration: none; white-space: nowrap; color: var(--ink-soft); transition: color 0.2s; }
+  .acts a::before, .acts a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px; background: var(--line-strong); }
+  .acts a::after { background: var(--red); transform: scaleX(0); transform-origin: left; transition: transform 0.35s cubic-bezier(0.3, 0.8, 0.3, 1); }
+  .acts a:hover, .acts a:focus-visible, .acts [aria-current] { color: var(--red); }
+  .acts a:hover::after, .acts a:focus-visible::after, .acts [aria-current]::after { transform: none; }
   h1 { margin: 0; font-size: clamp(44px, 5vw, 60px); line-height: 1; letter-spacing: -0.01em; }
   .foot { margin: 14px 0 0; font-family: var(--mono); font-size: 12px; letter-spacing: 0.02em; color: var(--ink-dim); }
 
@@ -191,6 +210,7 @@ const runs = (text: string) => text.split('*').map((t, i) => ({ red: i % 2 === 1
   @media (max-width: 720px) {
     .about { padding: 24px 0 36px; }
     .foot { font-size: 11px; }
+    .acts { gap: 6px; } .acts span { display: none; }
     .vn { padding: 14px; }
     .say { font-size: 18.5px; line-height: 1.38; }
     .plate { left: 14px; top: -17px; font-size: 21px; padding: 6px 14px 8px; }
@@ -215,5 +235,6 @@ const runs = (text: string) => text.split('*').map((t, i) => ({ red: i % 2 === 1
     .live .again { display: none; }
     .after { justify-content: flex-start; }
   }
+  @media (max-width: 350px) { h1 { font-size: 36px; } .acts a { min-width: 32px; } }
   @media (prefers-reduced-motion: reduce) { .thread *, .vn *, .vn *::before { animation: none !important; transition: none !important; } }
 </style>
