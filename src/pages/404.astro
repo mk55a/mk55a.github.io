@@ -1,0 +1,30 @@
+---
+// Any wrong address on the site: GitHub Pages serves this page for it. The red thread runs in and snaps
+// (src/lib/snapped-thread.js). Links are absolute, since the wrong address can be at any depth.
+import Page from '../layouts/Page.astro';
+---
+<Page title="Page not found — Anudeep Mareedu" description="This page doesn’t exist, or it moved.">
+  <meta name="robots" content="noindex" slot="head" />
+  <section class="lost">
+    <svg aria-hidden="true" data-snapped-thread></svg>
+    <div class="wrap">
+      <h1>404. <em>Lost the thread</em></h1>
+      <p>This page doesn’t exist, or it moved.</p>
+      <a class="btn primary" href="/">Pick it up again <span class="arrow">→</span></a>
+    </div>
+  </section>
+</Page>
+
+<script>
+  import '../lib/snapped-thread.js';
+</script>
+
+<style>
+  .lost { position: relative; display: flex; align-items: flex-end; height: clamp(500px, 100svh - 74px, 760px); overflow: hidden; }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  svg :global(path) { fill: none; stroke: var(--red); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  svg :global(.fray) { stroke-width: 1.6; }
+  .wrap { position: relative; padding-bottom: clamp(44px, 9vh, 76px); }
+  h1 { margin: 0; font-size: clamp(42px, 6vw, 72px); line-height: 1; letter-spacing: -0.01em; }
+  p { margin: 14px 0 22px; font-family: var(--text); font-size: 20px; color: var(--ink-soft); }
+</style>
