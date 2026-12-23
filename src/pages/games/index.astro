@@ -17,6 +17,20 @@ const sourceLink = (p) => p.data.links.find((l) => l.kind === 'source');
   description="Game developer and Unity developer. Featured projects, shipped games, case studies and resume."
   section="games"
 >
+  <!-- Entering Games from anywhere else plays the level intro (lib/level-intro.js). Coming back from a case study,
+       using the back button or following a link to one section goes straight to the page. -->
+  <script is:inline slot="head">
+    (function () {
+      var nav = performance.getEntriesByType('navigation')[0];
+      var from = document.referrer && new URL(document.referrer);
+      var inside = from && from.origin === location.origin && from.pathname.indexOf('/games') === 0;
+      if (inside || location.hash || (nav && nav.type === 'back_forward') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var c = document.documentElement.classList;
+      c.add('level-intro');
+      setTimeout(function () { if (!window.__levelIntro) c.remove('level-intro'); }, 3000);
+    })();
+  </script>
+
   <!-- Intro -------------------------------------------------------------- -->
   <section class="hero wrap">
     <p class="kicker thread">01 — Games</p>
@@ -205,6 +219,18 @@ const sourceLink = (p) => p.data.links.find((l) => l.kind === 'source');
     </div>
   </section>
 </Page>
+
+<script>
+  import { playIntro } from '../../lib/level-intro.js';
+  playIntro();
+</script>
+
+<style is:global>
+  html.level-intro { background: #0A0A0A; }
+  html.level-intro:not(.level-open) body::before { content: ''; position: fixed; inset: 0; z-index: 99; background: #0A0A0A; }
+  html.level-intro:not(.level-landed) .site-nav .name-link i { visibility: hidden; } /* it is out playing */
+  canvas.level { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 100; cursor: pointer; }
+</style>
 
 <style>
   /* Intro */

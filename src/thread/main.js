@@ -5,6 +5,7 @@ import { createAct1 } from './act1.js';
 import { createAct2 } from './act2.js';
 import { lineBetween, pointsFor, pointsOf } from './paths.js';
 import '../lib/buttons.js';
+import '../lib/level-link.js'; // Games links leave through the level's tiles
 import { sound } from './sound.js';
 
 const ORDER = ['ink', 'light', 'matter', 'fork'];

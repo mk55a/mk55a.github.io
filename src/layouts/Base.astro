@@ -13,6 +13,7 @@ const { title, description = 'Anudeep Mareedu: game developer and filmmaker.' } 
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
+    <slot name="head" />
   </head>
   <body>
     <slot />
