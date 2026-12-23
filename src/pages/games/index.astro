@@ -9,12 +9,15 @@ import { getProjects, getPosts, formatDate } from '../../lib/content.js';
 const projects = await getProjects();
 const posts = (await getPosts()).slice(0, 4);
 const playLink = (p) => p.data.links.find((l) => l.kind === 'play');
+// The roles letter by letter, numbered across the whole list, so one glow can glide through all of them in reading order.
+let at = 0;
+const roles = profile.roles.map((name) => ({ name, words: name.split(' ').map((w) => [...w].map((ch) => ({ ch, i: at++ }))), dot: at++ }));
 const sourceLink = (p) => p.data.links.find((l) => l.kind === 'source');
 ---
 
 <Page
   title="Games — Anudeep Mareedu"
-  description="Game developer and Unity developer. Featured projects, shipped games, case studies and resume."
+  description="Software engineer, game developer and SDK engineer. Featured projects, shipped games, case studies and resume."
   section="games"
 >
   <!-- Entering Games from anywhere else plays the level intro (lib/level-intro.js). Coming back from a case study,
@@ -35,7 +38,9 @@ const sourceLink = (p) => p.data.links.find((l) => l.kind === 'source');
   <section class="hero wrap">
     <p class="kicker thread">01 — Games</p>
     <h1>{profile.name.split(' ')[0]} <em>{profile.name.split(' ').slice(1).join(' ')}</em></h1>
-    <ul class="role">{profile.roles.map((r) => <li>{r}</li>)}</ul>
+    <ul class="role">{roles.map((r) => (
+      <li><span class="visually-hidden">{r.name}</span><span aria-hidden="true">{r.words.map((w, n) => <Fragment>{n > 0 && ' '}{w.map((l) => <b style={`--i:${l.i}`}>{l.ch}</b>)}</Fragment>)}</span></li>
+    ))}</ul>
     <p class="summary">{profile.summary}</p>
     <div class="actions">
       <a class="btn primary" href={profile.resumePdf} download>Download resume <span class="arrow down">↓</span></a>
@@ -241,9 +246,18 @@ const sourceLink = (p) => p.data.links.find((l) => l.kind === 'source');
   /* The red thread from the homepage runs in from the left edge to the kicker. */
   .kicker.thread { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
   .kicker.thread::before { content: ''; height: 1.5px; width: max(40px, calc((100vw - 100%) / 2 + 40px)); margin-left: calc((100% - 100vw) / 2); background: var(--red); }
-  .role { font-family: var(--mono); font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink); margin: 22px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 2px 0; }
+  .role { font-family: var(--mono); font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink); margin: 22px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 2px 0; }
   .role li { white-space: nowrap; }
   .role li:not(:last-child)::after { content: '·'; margin: 0 0.7em; color: var(--red); }
+  /* A red glow glides through the roles from first letter to last, rests a moment, and comes round again. */
+  .role b { display: inline-block; font-weight: inherit; animation: glow 4.4s linear calc(var(--i) * 36ms) infinite backwards; }
+  @keyframes glow {
+    0%, 18%, 100% { color: var(--ink); transform: none; }
+    5% { color: var(--red); transform: translateY(-3px); }
+    10% { color: var(--red); transform: none; }
+  }
+  :global(html.level-intro) .role b { animation: none; } /* starts once the page is in view */
+  @media (prefers-reduced-motion: reduce) { .role b { animation: none; } }
   .summary { max-width: 62ch; font-family: var(--text); font-size: 22px; line-height: 1.5; color: var(--ink-soft); margin: 22px 0 0; text-wrap: pretty; }
   .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
   .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin: 44px 0 0; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
@@ -335,6 +349,7 @@ const sourceLink = (p) => p.data.links.find((l) => l.kind === 'source');
     .hero { padding: 48px 0 40px; }
     .stats { grid-template-columns: 1fr; }
     .summary { font-size: 19px; }
+    .role { font-size: 13px; }
     .logos { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
   }
 </style>

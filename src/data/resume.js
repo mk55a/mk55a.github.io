@@ -3,7 +3,7 @@
 
 export const profile = {
   name: 'Anudeep Mareedu',
-  roles: ['Game developer', 'Unity developer', 'Web game developer', 'Software engineer', 'SDK engineer'],
+  roles: ['Software engineer', 'Game developer', 'SDK engineer', 'Unity developer', 'Web game developer'],
   summary:
     'Game developer who got into engineering through storytelling, with 5+ years in Unity and C# across two startups, including real-money multiplayer games, and a studio of 50+ live games played by millions. I enjoy taking features from prototype to live, working closely with product and design. Strong with SDKs and reusable systems, and adept with agentic AI workflows, while owning the architecture, code quality and review.',
   resumePdf: '/Anudeep-Mareedu-Resume.pdf',
