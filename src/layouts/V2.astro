@@ -29,7 +29,6 @@ const tabs = [['Home', '/'], ['Games', '/games'], ['Films', '/films'], ['Me', '/
     <div class="page" data-home={theme === 'story' ? '' : undefined}>
       <header class="top" data-skip>
         <a class="name" href="/">Anudeep Mareedu</a>
-        <p>Interactive, game and narrative designer</p>
         <nav aria-label="Main">
           {tabs.map(([t, u]) => <a href={u} aria-current={t === (theme === 'story' ? 'Home' : section) ? 'page' : undefined}>{t}</a>)}
           <a href={profile.resumePdf} download>Resume</a>

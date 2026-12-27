@@ -2,7 +2,6 @@
 .page { overflow-x: clip; --head: 58px; --under: calc(var(--head) + 84px); } /* --head: the header that stays on screen (src/v2/header.js). --under: where a section starts below it and the tabs */
 .top { position: sticky; top: var(--cut, 0px); z-index: 6; }
 .top::before { content: ''; position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--ground) 90%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 1px 0 color-mix(in srgb, var(--text) 10%, transparent); opacity: 0; transition: opacity 0.25s; } .scrolled .top::before { opacity: 1; }
-.top p { transition: opacity 0.2s; }
 .wrap { width: 100%; max-width: 1440px; margin-inline: auto; padding-inline: var(--px); }
 h3 { margin: 0; font-size: 32px; font-weight: 800; line-height: 1.12; }
 h3 a { text-decoration: none; } h3 a:hover { color: var(--accent); }
@@ -41,7 +40,7 @@ h1.grain { font-size: clamp(42px, 5.5vw, 82px); line-height: 1.04; text-wrap: ba
 .tabs i[data-go='right'] { transition: --r 0.28s cubic-bezier(0.2, 0.8, 0.3, 1), --l 0.6s cubic-bezier(0.6, 0, 0.2, 1), opacity 0.25s; }
 .tabs i[data-go='left'] { transition: --l 0.28s cubic-bezier(0.2, 0.8, 0.3, 1), --r 0.6s cubic-bezier(0.6, 0, 0.2, 1), opacity 0.25s; }
 /* Wide screens: the tabs come to rest inside the header, between the name and the links. */
-@media (min-width: 1560px) { .page { --under: 92px; } .tabs { top: 2px; } .docked .tabs > div { box-shadow: none; } .docked .top p { opacity: 0; visibility: hidden; } }
+@media (min-width: 1560px) { .page { --under: 92px; } .tabs { top: 2px; } .docked .tabs > div { box-shadow: none; } }
 
 /* Words arriving (src/v2/arrive.js): word by word under the headline, then the buttons and numbers. */
 html.js:not(.ready) main :is(.lead, .big), html.js:not(.ready) .intro .btn { opacity: 0; }
