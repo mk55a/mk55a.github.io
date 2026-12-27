@@ -7,7 +7,7 @@ order: 3
 runtime: "1 min"
 # roles: [Writer, Director]
 # logline: "One line about the film."
-still: https://i.ytimg.com/vi/3IMllAWd6kM/maxresdefault.jpg
+still: /media/films/crack.webp
 stillAlt: "A still from crack"
 video: { provider: youtube, id: 3IMllAWd6kM }
 link: { label: "Watch on YouTube", url: "https://youtu.be/3IMllAWd6kM" }

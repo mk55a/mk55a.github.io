@@ -1,5 +1,4 @@
 // The About page's visual novel, one scene per question. The words are Anudeep's own, from his old site.
-// go: a button on to that page.
 // Mark the phrase to pick out in red with *asterisks*. shelf: covers shown behind the answer. scores: numbers.
 const art = (file, title) => ({ src: `/media/about/${file}.webp`, title });
 
@@ -11,13 +10,11 @@ export const scenes = [
   {
     id: 'games', ask: 'Why games?', title: 'Why games',
     say: 'Sweating over the enemy AI in *Project IGI*. Strategising raids on villages in *Age of Empires*. Then I opened Unity and realised that creating games wasn’t beyond my reach.',
-    go: ['/games', 'See my games'],
     shelf: [art('igi', 'Project IGI'), art('aoe', 'Age of Empires II'), art('tlou', 'The Last of Us Part II'), art('ittakestwo', 'It Takes Two')],
   },
   {
     id: 'films', ask: 'Why films?', title: 'Why films',
     say: 'I’ve been a *relentless daydreamer* since I was a child, and cinema became my sanctuary. So I tell stories that are unconventional yet profoundly human, the kind that make people feel *seen and understood*.',
-    go: ['/films', 'Watch my films'],
     shelf: [art('akira', 'Akira'), art('wick', 'John Wick 4'), art('cure', 'Cure'), art('lotr', 'The Lord of the Rings')],
   },
   {

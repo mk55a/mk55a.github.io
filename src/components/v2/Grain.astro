@@ -1,0 +1,7 @@
+---
+// A heading drawn in grain (src/v2/grain.js). parts: [words, amber?] pairs.
+interface Props { as?: 'h1' | 'h2'; parts: [string, boolean?][] }
+const { as: Tag = 'h2', parts } = Astro.props;
+const words = parts.flatMap(([t, a]) => t.split(' ').map((w) => [w, a ? 'a' : 'p']));
+---
+<Tag class="grain" data-grain>{words.map(([w, c]) => <><span data-g={c}>{w}</span>{' '}</>)}<canvas aria-hidden="true"></canvas></Tag>

@@ -11,6 +11,8 @@ const projects = defineCollection({
     tagline: z.string(),
     order: z.number(),
     status: z.string(),
+    // Percent done, for a project still being made.
+    progress: z.number().min(0).max(100).optional(),
     engine: z.string(),
     platforms: z.array(z.string()),
     tags: z.array(z.string()),

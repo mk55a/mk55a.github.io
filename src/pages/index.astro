@@ -1,188 +1,59 @@
 ---
-// "The Red Thread": the homepage as a short film in three acts: ink, interact, and About me, which is a page of its own.
-import '@fontsource/instrument-serif/400.css';
-import '@fontsource/instrument-serif/400-italic.css';
-import '@fontsource/courier-prime/400.css';
-import '@fontsource/ibm-plex-mono/400.css';
-import NameLink from '../components/NameLink.astro';
-import NavTabs from '../components/NavTabs.astro';
-import Visits from '../components/Visits.astro';
-import Defs from '../components/thread/Defs.astro';
-import Act1 from '../components/thread/Act1.astro';
+// Home: A Thousand Heroes. The words of the story live at the top of src/v2/home.js.
+import V2 from '../layouts/V2.astro';
 ---
+<V2 title="Anudeep Mareedu — interactive, game and narrative designer" theme="story">
+  <main id="main">
+    <div class="stage">
+      <canvas aria-hidden="true"></canvas>
+      <h1 class="visually-hidden">A Thousand Heroes, a small playable story by Anudeep Mareedu</h1>
+      <p class="say" data-say>
+        <button type="button" data-b="hero" data-w="0" data-red="1" data-t="hero" data-l="heroL">An archer</button>
+        <span data-w="1" data-red="0" data-t="mid">who wants</span>
+        <button type="button" data-b="want" data-w="2" data-red="1" data-t="want" data-l="wantL">to win</button>
+        <span data-w="3" data-red="0" data-t="last">must face</span>
+        <button type="button" data-b="trial" data-w="4" data-red="1" data-t="trial" data-l="trialL">the sea</button>
+      </p>
+    </div>
+    <div class="tools">
+      <div class="tell">
+        <p aria-live="polite" data-t="text">Press a red word to change the hero, the wish or the trial. Then hold to walk.</p>
+        <p class="ask" data-if="trialing" data-t="ask" hidden></p>
+      </div>
+      <div class="row">
+        <button type="button" class="btn solid" data-b="walk" data-if="walking">Hold to walk</button>
+        {['to let go', 'to listen', 'to understand'].map((n, i) => <button type="button" class="btn solid" data-skip data-need={i} data-if="trialing" hidden>{n}</button>)}
+        <button type="button" class="btn solid" data-b="again" data-if="done" hidden>Tell another story</button>
+      </div>
+      <div class="acts">
+        <ol aria-label="The three acts"><li data-act="1">1. Leave home</li><li data-act="2">2. Face it</li><li data-act="3">3. Return changed</li></ol>
+        <span data-t="count">0 of 27 journeys found</span>
+      </div>
+    </div>
+  </main>
+</V2>
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Anudeep Mareedu: writer, filmmaker and game developer. An interactive story in three acts." />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="prefetch" href="/about/" />
-    <link rel="prefetch" as="image" href="/media/about/me.webp" />
-    <title>Anudeep Mareedu — Games &amp; Films</title>
-  </head>
-  <body data-act="ink" class="boot">
-    <Defs />
+<script>
+  import '../v2/home.js';
+</script>
 
-    <header class="top">
-      <div class="name"><NameLink caption="↺ From the top" /></div>
-      <nav aria-label="Main">
-        <NavTabs />
-        <button type="button" class="sound-toggle" aria-pressed="false" aria-label="Sound">♪ <span>Off</span></button>
-      </nav>
-    </header>
-
-    <main class="stage">
-      <h1 class="visually-hidden">Anudeep Mareedu — writer, filmmaker and game developer</h1>
-      <Act1 />
-      <section class="act act-matter" data-act="matter" aria-label="Act two: interact">
-        <canvas aria-hidden="true"></canvas>
-        <p class="act-title-html" aria-hidden="true">II. <em>Interact</em></p>
-        <button type="button" class="rebuild">Rebuild <span aria-hidden="true">↺</span></button>
-        <a class="skip" href="/about">About me <span aria-hidden="true">→</span></a>
-      </section>
-    </main>
-
-    <p class="hint" aria-live="polite"></p>
-    <nav class="acts" aria-label="Acts">
-      <button type="button" class="pause" aria-label="Pause the story"><svg viewBox="0 0 12 12" width="12" height="12" fill="currentColor" aria-hidden="true"><path class="bars" d="M2 1h3v10H2zM7 1h3v10H7z" /><path class="tri" d="M2.5 1l8 5-8 5z" /></svg></button>
-      <button type="button" data-go="ink" aria-label="Act one: Ink">I</button>
-      <button type="button" data-go="matter" aria-label="Act two: Interact">II</button>
-      <a href="/about" aria-label="Act three: Identity">III</a>
-    </nav>
-
-    <script>
-      import '../thread/main.js';
-    </script>
-
-    <style is:global>
-      :root {
-        --red: #C8102E;
-        --ink: #0A0A0A;
-        --paper: #ECE7DC;
-        --bone: #F7F4EE;
-        --serif: 'Instrument Serif', Georgia, serif;
-        --type: 'Courier Prime', 'Courier New', monospace;
-        --mono: 'IBM Plex Mono', ui-monospace, monospace;
-        --ui: var(--ink);
-        --ui-inv: var(--bone);
-      }
-
-      * { box-sizing: border-box; }
-      html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper); }
-      body { font-family: var(--mono); color: var(--ui); -webkit-font-smoothing: antialiased; }
-      .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-      :focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
-
-      /* --- Persistent UI ---------------------------------------------------------- */
-      .top {
-        position: fixed; z-index: 10; inset: 0 0 auto 0; display: flex; justify-content: space-between; align-items: center;
-        padding: clamp(14px, 2.6vw, 34px) clamp(16px, 4.4vw, 70px); pointer-events: none;
-      }
-      .top a, .top button { pointer-events: auto; }
-      .name, .sound-toggle { color: var(--ui); transition: color 0.6s; }
-      .name { font-family: var(--serif); font-size: clamp(20px, 2.1vw, 30px); transition: color 0.6s, opacity 0.6s; }
-      .top .name-link { font-size: inherit; }
-      .top nav { display: flex; gap: clamp(12px, 2vw, 32px); align-items: center; }
-      .top nav { gap: 10px; }
-      .sound-toggle { font-family: var(--mono); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; text-decoration: none; }
-      .sound-toggle { margin-left: 10px; }
-      .sound-toggle { background: none; border: 0; padding: 4px 0; cursor: pointer; opacity: 0.6; }
-      .sound-toggle[aria-pressed='true'] { opacity: 1; }
-
-      .hint {
-        position: fixed; z-index: 10; left: 50%; bottom: clamp(16px, 3vw, 34px); transform: translateX(-50%); margin: 0;
-        font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ui); opacity: 0.55;
-        white-space: nowrap; pointer-events: none; transition: color 0.6s;
-      }
-      .acts { position: fixed; z-index: 10; right: clamp(16px, 4.4vw, 70px); bottom: clamp(10px, 2.6vw, 28px); display: flex; align-items: center; gap: 8px; }
-      .acts button, .acts a { color: var(--ui); background: none; border: 0; cursor: pointer; text-decoration: none; transition: opacity 0.2s, color 0.6s; }
-      /* A quiet guide: how far along, what is left. One mark per act; the line under it fills while its scene plays. */
-      .acts :is([data-go], a) { position: relative; width: 30px; padding: 10px 0 9px; opacity: 0.5; font-family: var(--serif); font-size: 15px; line-height: 1; text-align: center; }
-      .acts :is([data-go], a)::before, .acts :is([data-go], a)::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px; background: var(--ui); opacity: 0.35; transition: opacity 0.2s; }
-      .acts :is([data-go], a)::after { background: var(--red); opacity: 1; transform: scaleX(var(--p, 0)); transform-origin: left; }
-      .acts :is([data-go], a):hover, .acts :is([data-go], a):focus-visible, .acts [aria-current='step'] { opacity: 1; }
-      .acts :is([data-go], a):hover::before { opacity: 1; }
-      .acts .pause { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; opacity: 0; visibility: hidden; }
-      .acts .pause.show { opacity: 0.5; visibility: visible; }
-      .acts .pause.show:hover { opacity: 1; }
-      .pause .tri, .pause.paused .bars { display: none; }
-      .pause.paused .tri { display: inline; }
-
-      /* --- Stage: acts stacked, one visible at a time -------------------------- */
-      .act { position: fixed; inset: 0; opacity: 0; visibility: hidden; transition: opacity 0.7s, visibility 0s linear 0.7s; }
-      .act.active { opacity: 1; visibility: visible; transition: opacity 0.7s; }
-      /* the first act is simply there when the page opens: no fade up from black */
-      .boot .act.active { transition: none; }
-      /* the act being left holds underneath while the next fades in over the same thread */
-      .act.hold { opacity: 1; visibility: visible; transition: none; }
-      .act-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-      .act-ink { background: var(--paper); cursor: crosshair; }
-      .act-matter { background: #E4E0D8; }
-
-      .type-script text, .type-script { font-family: var(--type); font-size: 24px; letter-spacing: 0.02em; }
-      .type-mono { font-family: var(--mono); font-size: 15px; letter-spacing: 0.14em; }
-      .t-small { font-size: 15px; }
-      .t-act { font-family: var(--serif); font-size: 96px; }
-      .t-italic { font-style: italic; }
-
-      .act-title { opacity: 0; transform: translateY(14px); transition: opacity 1s, transform 1s; }
-      .titled .act-title { opacity: 1; transform: none; }
-
-      /* --- Act I · Ink ----------------------------------------------------------- */
-      .ink-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-      .act-ink .margin { opacity: 0.6; }
-      /* leaving: the writing clears, only the thread stays */
-      .act-ink.clearing .script, .act-ink.clearing .margin, .act-ink.clearing .act-title, .act-ink.clearing .ink-canvas { opacity: 0; transition: opacity 0.4s ease-out; }
-      .act-ink.clearing { cursor: default; }
-
-      /* --- Act II · Interact ------------------------------------------------------- */
-      .act-matter canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-      .skip, .rebuild {
-        position: absolute; right: clamp(16px, 4.4vw, 70px); top: clamp(72px, 9.6vw, 116px); min-width: 138px; height: 44px; padding: 0 16px;
-        display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; user-select: none; touch-action: manipulation;
-        font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink);
-        background: rgba(247, 244, 238, 0.86); border: 1px solid rgba(10, 10, 10, 0.4); border-radius: 2px;
-        text-decoration: none; opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0.4s, background 0.2s, color 0.2s, border-color 0.2s;
-      }
-      .rebuild { margin-top: 52px; }
-      .act-matter.built .skip, .act-matter.played .rebuild { opacity: 1; visibility: visible; }
-      .act-matter .skip:hover, .act-matter .skip:focus-visible, .act-matter .rebuild:hover, .act-matter .rebuild:focus-visible { background: var(--red); border-color: var(--red); color: var(--bone); }
-      .act-matter.over-red canvas { cursor: pointer; }
-      .act-title-html {
-        position: absolute; left: clamp(16px, 4.4vw, 70px); bottom: clamp(36px, 5vw, 60px); margin: 0;
-        font-family: var(--serif); font-size: clamp(48px, 6.6vw, 96px); line-height: 1; color: var(--ink);
-        opacity: 0; transform: translateY(14px); transition: opacity 1s, transform 1s; pointer-events: none;
-      }
-      .act-title-html em { padding-left: 0.3em; }
-      .act-matter.built .act-title-html { opacity: 1; transform: none; }
-
-      /* --- Portrait: the same scenes, re-blocked for a tall frame (viewBox 0 -150 900 1950) --- */
-      .portrait .act-ink .margin { transform: translate(-90px, 0); }
-      .portrait .act-ink .script { transform: translate(-180px, -40px) scale(1.15); }
-      .portrait .act-ink .k-dia { transform: translateX(-170px); }
-      .portrait .act-ink .k-char { transform: translateX(-220px); }
-      .portrait .act-ink .k-paren { transform: translateX(-200px); }
-      .portrait .act-ink .k-cut { transform: translateX(-540px); }
-      .portrait .act-ink .thread-g { transform: translate(-130px, 485px) scale(0.7); }
-      .portrait .act-svg .act-title { transform: translateY(693px); }
-
-      @media (max-width: 700px) {
-        .hint { white-space: normal; text-align: center; width: 70vw; bottom: 56px; }
-        .acts { left: 50%; right: auto; transform: translateX(-50%); }
-        .act-title-html { bottom: 132px; }
-        .top nav { gap: 6px; }
-        .top .nav-tab.line { display: none; } /* no room; it is one tap away on Games */
-        .sound-toggle span { display: none; }
-        .sound-toggle { margin-left: 2px; padding: 8px 4px; font-size: 14px; }
-        .sound-toggle[aria-pressed='true'] { color: var(--red); }
-        .acts .pause { position: absolute; right: 100%; margin-right: 2px; }
-        .acts :is([data-go], a) { width: 38px; padding: 12px 0 11px; } /* thumbs */
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .act, .act.active { transition: none; }
-      }
-    </style>
-    <Visits />
-  </body>
-</html>
+<style is:global>
+  [data-home] { height: 100vh; height: 100dvh; min-height: 640px; overflow: hidden; display: flex; flex-direction: column; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+  [data-home] main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .stage { position: relative; flex: 1; min-height: 0; }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .say { position: absolute; left: var(--px); top: clamp(14px, 3vh, 34px); width: min(57%, 860px); min-width: min(330px, 88vw); margin: 0; display: flex; flex-wrap: wrap; gap: 0 0.26em; font-size: clamp(35px, min(5.4vw, 9.4vh), 82px); font-weight: 800; line-height: 1.12; }
+  .say > * { display: inline-block; white-space: nowrap; }
+  .say button { margin: 0; padding: 0; min-height: 48px; border: 0; border-bottom: 5px dotted rgb(200, 60, 40); background: none; font-weight: 800; line-height: 1.02; }
+  .say.dusted > * { color: transparent; }
+  .say.dusted button { border-bottom-color: rgb(132, 12, 12); }
+  .say.dusted button[aria-disabled='true'] { border-bottom-color: transparent; cursor: default; }
+  .tools { padding: 14px var(--px) 18px; min-height: max(136px, min(236px, calc((760px - 100vw) * 9))); display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: center; }
+  .tell { flex: 1 1 400px; min-width: min(100%, 300px); }
+  .tell p { margin: 0; max-width: 34em; font-size: 21px; font-weight: 600; line-height: 1.35; }
+  .tell .ask { margin-top: 2px; font-size: 18px; font-weight: 500; }
+  .acts { display: flex; flex-direction: column; gap: 6px; font-size: 17px; font-weight: 600; }
+  .acts ol { display: flex; flex-wrap: wrap; gap: 0 18px; margin: 0; padding: 0; list-style: none; }
+  .acts li { padding-bottom: 5px; border-bottom: 3px solid transparent; opacity: 0.65; }
+  .acts li[aria-current] { border-color: var(--accent); opacity: 1; }
+</style>

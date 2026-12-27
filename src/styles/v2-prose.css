@@ -1,0 +1,29 @@
+/* v2: case studies and devlog posts. */
+.case { padding-block: clamp(16px, 2.5vw, 36px) clamp(32px, 4vw, 56px); display: grid; justify-items: start; gap: 22px; }
+.case .big { max-width: 24em; font-weight: 600; }
+.back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 700; text-decoration: none; } .back:hover { color: var(--accent); }
+.facts { margin: 0; display: flex; flex-wrap: wrap; gap: 14px 44px; } .facts dt { color: var(--muted); } .facts dd { margin: 0; max-width: 24em; font-size: 20px; font-weight: 700; line-height: 1.3; }
+.media { display: grid; justify-items: center; } .media .shot { width: min(100%, calc(76vh * 16 / 9)); }
+.media.both, .media:has(.points) { grid-template-columns: auto minmax(0, 1fr); gap: 32px clamp(32px, 5vw, 72px); align-items: center; }
+.points { justify-self: start; max-width: 26em; font-size: 24px; font-weight: 600; line-height: 1.35; } .points.dots { gap: 20px; }
+.device { margin: 0; display: grid; justify-items: center; gap: 14px; } .device .note { max-width: 340px; text-align: center; }
+.screen { position: relative; overflow: hidden; border: 10px solid #000; border-radius: 40px; background: #000; box-shadow: 0 0 0 2px var(--line), 0 0 90px color-mix(in srgb, var(--hi) 22%, transparent); }
+.portrait .screen { height: min(720px, 82vh); aspect-ratio: 9 / 18; max-width: 88vw; } .landscape .screen { width: min(960px, 92vw); aspect-ratio: 16 / 9; }
+.screen img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0.5; } .screen iframe { display: block; width: 100%; height: 100%; border: 0; border-radius: 28px; }
+.play-btn { position: absolute; inset: 0; margin: auto; width: fit-content; height: fit-content; white-space: nowrap; min-height: 58px; padding-inline: 26px; font-size: 20px; }
+.prose { padding-block: clamp(48px, 6vw, 88px); font-size: 19px; line-height: 1.6; }
+.prose > * { max-width: 760px; margin-inline: auto; } .prose > * + * { margin-top: 1.1em; }
+.prose h2 { margin-top: 2em; margin-bottom: 0; font-size: clamp(30px, 3.4vw, 42px); font-weight: 800; line-height: 1.12; } .prose h3 { margin-top: 1.6em; margin-bottom: 0; font-size: 26px; }
+.prose a { color: var(--hi); text-underline-offset: 3px; } .prose strong { color: var(--accent); font-weight: 700; }
+.prose ul, .prose ol { padding-left: 1.2em; } .prose li + li { margin-top: 0.45em; } .prose li::marker { color: var(--accent); }
+.prose code { padding: 2px 7px; border-radius: 7px; background: var(--panel); font: 0.86em ui-monospace, Consolas, monospace; } .prose pre { padding: 18px 20px; overflow-x: auto; border-radius: var(--r-pic); background: var(--panel) !important; } .prose pre code { padding: 0; background: none; }
+.prose blockquote { padding-left: 20px; border-left: 4px solid var(--accent); font-size: 23px; font-weight: 600; }
+.prose table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 18px; line-height: 1.45; } .prose th, .prose td { padding: 12px 18px 12px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; } .prose td:first-child { font-weight: 700; } .prose th { color: var(--hi); }
+.prose > figure, .prose > .clips, .prose > .shots { max-width: 1080px; margin-block: 2.2em; } .prose .clips, .prose .shots { display: grid; gap: 26px; }
+.prose .clips { grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); } .prose .shots { grid-template-columns: repeat(auto-fit, minmax(150px, 230px)); justify-content: center; }
+.prose figure { margin: 0; } .prose figure img, .prose figure video { display: block; width: 100%; height: auto; border-radius: var(--r-pic); background: var(--panel); } .prose .clips video { aspect-ratio: 16 / 9; object-fit: cover; } .prose .shots img { aspect-ratio: 375 / 812; object-fit: cover; }
+.prose figcaption { margin-top: 10px; font-size: 18px; line-height: 1.35; color: var(--muted); }
+.next { display: grid; justify-items: start; gap: 20px; } .next .reel { width: 100%; }
+.next .reel > svg:last-child { flex: none; }
+.next .reel b { font-size: 34px; } .next .reel > svg { width: 34px; height: 34px; margin-right: 10px; color: var(--accent); } .next .reel > span:nth-child(2) { flex: 1 1 180px; }
+@media (max-width: 860px) { .media.both, .media:has(.points) { grid-template-columns: minmax(0, 1fr); } .points { font-size: 20px; } }

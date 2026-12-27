@@ -1,0 +1,48 @@
+/* v2: shared by every new page. Corners: buttons 14px, pictures 18px, panels 26px. */
+:root {
+  --r-btn: 14px; --r-pic: 18px; --r-panel: 26px;
+  --px: clamp(18px, 3.4vw, 56px);
+  /* Lamplight, on every page. on-*: text sitting on that colour. spark: grain when stirred. */
+  --ground: #140906; --panel: #26130b; --line: #6b3a1c; --text: #ffe9c4; --muted: #dcb78c;
+  --accent: #ffb43c; --on-accent: #1b0b07; --hi: #f0785a; --on-hi: #140906; --solid: #ffe9c4; --solid-ink: #1b0b07; --spark: #fff1c4;
+}
+[data-theme='story'] { --hi: #ffb43c; } /* on the home page red belongs to the puppets */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+
+/* A layer, so a page's own styles always win, whichever file loads first. */
+@layer base {
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--ground); -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--ground); color: var(--text); font: 500 18px/1.45 'Anek Latin Variable', sans-serif; }
+[hidden] { display: none !important; }
+a { color: inherit; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+.skip { position: absolute; left: 12px; top: -80px; z-index: 20; padding: 12px 18px; border-radius: var(--r-btn); background: var(--solid); color: var(--solid-ink); font-weight: 700; }
+.skip:focus { top: 12px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.top { display: flex; flex-wrap: wrap; gap: 0 32px; align-items: center; justify-content: space-between; padding: 6px var(--px); }
+.top .name { padding: 11px 0; font-size: 21px; font-weight: 700; text-decoration: none; }
+.top p { margin: 0 auto 0 0; }
+.top nav { display: flex; flex-wrap: wrap; gap: 0 clamp(12px, 4.4vw, 26px); font-size: clamp(16px, 4.9vw, 19px); font-weight: 700; }
+.top nav a { position: relative; padding: 12px 0; text-decoration: none; }
+.top nav a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 6px; height: 4px; border-radius: 4px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform 0.25s; }
+.top nav a:hover::after, .top nav a[aria-current]::after { transform: scaleX(1); }
+
+/* Buttons. --mx, --my (lean towards the cursor) and --fx, --fy (where the fill starts) come from src/lib/buttons.js */
+.btn {
+  position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 50px; padding: 0 20px; border: 2px solid var(--line); border-radius: var(--r-btn); background: var(--panel); color: var(--text);
+  font-size: 18px; font-weight: 700; line-height: 1.2; text-decoration: none;
+  translate: var(--mx, 0) var(--my, 0); transition: color 0.25s, border-color 0.25s, scale 0.15s;
+}
+.btn::before { content: ''; position: absolute; z-index: -1; left: var(--fx, 50%); top: var(--fy, 50%); width: 260%; aspect-ratio: 1; border-radius: 50%; background: var(--fill, var(--hi)); translate: -50% -50%; scale: 0; transition: scale 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.btn.solid { border-color: var(--solid); background: var(--solid); color: var(--solid-ink); --fill: var(--accent); }
+@media (hover: hover) { .btn:hover { color: var(--on-hi); border-color: var(--fill, var(--hi)); } .btn:hover::before { scale: 1; } .btn.solid:hover { color: var(--on-accent); } }
+.btn:active { scale: 0.96; }
+.btn svg { flex: none; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01s !important; animation: none !important; } }
+}

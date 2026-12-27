@@ -12,7 +12,7 @@ export const achievements = [
   { icon: 'bolt', color: '#4A45B5', name: 'Hot Swap', note: 'New chapters delivered without an app store update' },
   { icon: 'cat', color: '#33414F', name: 'Nine Lives', note: 'Taught a cat max-flow, so it knows how to escape you' },
   { icon: 'feather', color: '#2E8B72', name: 'Featherweight', note: 'A whole 3D game as a playable ad, in one 743 KB file' },
-  { icon: 'lock', name: 'Voxel Circuit', note: 'Still locked: my own arena shooter, in progress', locked: true },
+  { icon: 'lock', name: 'Voxel Circuit', note: 'My own arena shooter, in progress', locked: true },
 ];
 
 // 13 × 13 pixel sprites.

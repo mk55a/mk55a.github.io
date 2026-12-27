@@ -1,0 +1,45 @@
+---
+// Every v2 page: one font, one header, and one palette (src/styles/v2.css).
+import '@fontsource-variable/anek-latin';
+import font from '@fontsource-variable/anek-latin/files/anek-latin-latin-wght-normal.woff2?url';
+import '../styles/v2.css';
+import Visits from '../components/Visits.astro';
+import { profile } from '../data/resume.js';
+interface Props { title: string; description?: string; theme: 'story' | 'games' | 'films' | 'me'; section?: string }
+const { title, description = 'Anudeep Mareedu: interactive, game and narrative designer.', theme, section } = Astro.props;
+const tabs = [['Home', '/'], ['Games', '/games'], ['Films', '/films'], ['Me', '/about']];
+---
+<html lang="en" data-theme={theme}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#140906" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+    <title>{title}</title>
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      setTimeout(function () { document.documentElement.classList.add('ready'); }, 4000); // if the script that brings the words in never arrives, show them
+    </script>
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="page" data-home={theme === 'story' ? '' : undefined}>
+      <header class="top" data-skip>
+        <a class="name" href="/">Anudeep Mareedu</a>
+        <p>Interactive, game and narrative designer</p>
+        <nav aria-label="Main">
+          {tabs.map(([t, u]) => <a href={u} aria-current={t === (theme === 'story' ? 'Home' : section) ? 'page' : undefined}>{t}</a>)}
+          <a href={profile.resumePdf} download>Resume</a>
+        </nav>
+      </header>
+      <slot />
+    </div>
+    <Visits />
+  </body>
+</html>
+<script>
+  import '../v2/header.js';
+</script>

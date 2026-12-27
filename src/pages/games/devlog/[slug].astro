@@ -1,35 +1,32 @@
 ---
 import { render } from 'astro:content';
-import Page from '../../../layouts/Page.astro';
+import '../../../styles/v2-pages.css';
+import '../../../styles/v2-prose.css';
+import V2 from '../../../layouts/V2.astro';
+import Grain from '../../../components/v2/Grain.astro';
+import Icon from '../../../components/v2/Icon.astro';
+import Foot from '../../../components/v2/Foot.astro';
 import { getPosts, formatDate } from '../../../lib/content.js';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
   return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
 }
-
 const { post } = Astro.props;
 const { Content } = await render(post);
 ---
-
-<Page title={`${post.data.title} — Devlog — Anudeep Mareedu`} description={post.data.summary} section="games">
-  <article class="wrap post">
-    <a class="back" href="/games/devlog">← Devlog</a>
-    <header>
-      <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
-      {post.data.draft && <span class="pill">Draft — only visible in dev</span>}
-      <h1>{post.data.title}</h1>
-      <p class="summary">{post.data.summary}</p>
+<V2 title={`${post.data.title} — Devlog — Anudeep Mareedu`} description={post.data.summary} theme="games" section="Games">
+  <main id="main">
+    <header class="wrap case">
+      <a class="back" href="/games/devlog"><Icon name="back" />Devlog</a>
+      <Grain as="h1" parts={[[post.data.title, true]]} />
+      <p class="big">{post.data.summary}</p>
+      <p class="note">{formatDate(post.data.date)}{post.data.draft && ', draft, only visible locally'}</p>
     </header>
-    <div class="prose"><Content /></div>
-  </article>
-</Page>
-
-<style>
-  .post { padding: 48px 0 24px; max-width: 760px; }
-  .back { font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim); text-decoration: none; }
-  header { margin: 22px 0 36px; }
-  time { font-family: var(--mono); font-size: 13px; color: var(--ink-dim); margin-right: 10px; }
-  h1 { font-size: clamp(44px, 7vw, 80px); line-height: 1; margin: 12px 0 0; }
-  .summary { font-size: 19px; color: var(--ink-soft); margin: 14px 0 0; }
-</style>
+    <div class="wrap prose"><Content /></div>
+  </main>
+  <Foot />
+</V2>
+<script>
+  import '../../../v2/plain.js';
+</script>

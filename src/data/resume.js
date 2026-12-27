@@ -19,6 +19,9 @@ export const stats = [
   { value: '5+', label: 'years in Unity & C#' },
   { value: '50+', label: 'live games on the SDK I maintained' },
   { value: '~30M', label: 'monthly players reached' },
+  { value: '20+', label: 'live games supported in two-week sprints' },
+  { value: '10+', label: 'games shipped with my native plugins' },
+  { value: '25+', label: 'languages in Airport Security' },
 ];
 
 // Notes only where the resume says what I did on that game. play and appStore are the ids in each store;

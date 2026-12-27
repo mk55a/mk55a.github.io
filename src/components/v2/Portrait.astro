@@ -1,0 +1,9 @@
+---
+// Anudeep in grain (src/v2/grain.js). The picture is a small black-and-white cutout; grains() draws it.
+interface Props { lazy?: boolean }
+const { lazy } = Astro.props;
+---
+<div class="selfie" data-portrait>
+  <img src="/media/about/portrait.webp" alt="Anudeep, with a shaved head, glasses and a full beard, half in light and half in shadow" width="520" height="610" loading={lazy ? 'lazy' : 'eager'} />
+  <canvas aria-hidden="true"></canvas>
+</div>

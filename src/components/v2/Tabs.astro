@@ -1,0 +1,11 @@
+---
+// Section tabs that stay with you down the page (src/v2/tabs.js). items: [section id, name].
+interface Props { items: string[][] }
+const { items } = Astro.props;
+---
+<nav class="tabs" aria-label="On this page">
+  <div data-tabs>
+    <i aria-hidden="true"></i>
+    {items.map(([id, t]) => <a href={`#${id}`}>{t}</a>)}
+  </div>
+</nav>

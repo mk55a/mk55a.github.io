@@ -3,6 +3,7 @@ title: Voxel Circuit
 tagline: An arena shooter on a wrap-around cylinder, where everything breaks back into cubes.
 order: 1
 status: In progress
+progress: 50
 engine: Unity 6 · URP · C#
 platforms: [Windows]
 tags: [Gameplay systems, Custom tools, Shaders, Game AI, Testing]

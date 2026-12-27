@@ -1,0 +1,6 @@
+---
+// How far along a project is, in cubes. The number is `progress` in src/content/projects/*.md.
+interface Props { value: number }
+const { value } = Astro.props;
+---
+<p class="progress"><span aria-hidden="true">{Array.from({ length: 10 }, (_, i) => <i class:list={{ on: i < Math.round(value / 10) }} style={`--i:${i}`}></i>)}</span>{value}% complete</p>
