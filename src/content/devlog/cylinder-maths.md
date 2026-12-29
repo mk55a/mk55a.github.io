@@ -46,6 +46,6 @@ return (start + segment * t - center).sqrMagnitude <= r * r;
 
 ## What went wrong
 
-**"Off-screen" was hard to find.** Boosting widened the camera's view so much that almost the whole ring fitted inside it. The spawner found no hidden place nearby and put enemies about 95 metres away. I noticed because I had to chase them. The fix is in [the game director](/games/devlog/game-director).
+**"Off-screen" was hard to find.** Boosting widened the camera's view so much that almost the whole ring fitted inside it. The spawner found no hidden place nearby and put enemies about 95 metres away. I noticed because I had to chase them. The fix is in [the game director](/games/devlog/game-director/).
 
 **Code:** [CylinderSpace.cs](https://github.com/mk55a/VoxelCircuit/blob/master/Assets/Scripts/Core/Cylinder/CylinderSpace.cs) · [Overlap.cs](https://github.com/mk55a/VoxelCircuit/blob/master/Assets/Scripts/Core/Cylinder/Overlap.cs) · [CylinderSpaceTests.cs](https://github.com/mk55a/VoxelCircuit/blob/master/Assets/Tests/EditMode/CylinderSpaceTests.cs)

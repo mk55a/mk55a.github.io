@@ -11,7 +11,7 @@ const posts = await getPosts();
 ---
 <V2 title="Devlog — Anudeep Mareedu" description="Notes from building games and tools." theme="games" section="Games">
   <main id="main" class="wrap case">
-    <a class="back" href="/games#devlog"><Icon name="back" />Games</a>
+    <a class="back" href="/games/#devlog"><Icon name="back" />Games</a>
     <Grain as="h1" parts={[['Devlog', true]]} />
     {posts.length === 0 && <p class="lead">No posts yet.</p>}
     <Posts posts={posts} />

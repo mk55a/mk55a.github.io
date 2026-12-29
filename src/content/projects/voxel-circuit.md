@@ -41,7 +41,7 @@ Getting there meant building my own tools for tuning movement, attacks, animatio
 
 Every object is stored as an **angle and a height** on the cylinder, not as a world position. Wrap-around needs no teleporting at the edges, and shortest-angle maths handles steering, spawning and collision across the seam.
 
-**Devlog:** [Cylinder maths: a world with no edges](/games/devlog/cylinder-maths)
+**Devlog:** [Cylinder maths: a world with no edges](/games/devlog/cylinder-maths/)
 
 ## Movement and feel
 
@@ -50,7 +50,7 @@ Every object is stored as an **angle and a height** on the cylinder, not as a wo
 - The shockwave is a ring that grows from the ship and sweeps around the whole cylinder, clearing everything it passes.
 - Ship, weapon, enemy and effect settings are ScriptableObject assets, so tuning happens in the Inspector.
 
-**Devlog:** [Shader of the bomb](/games/devlog/shader-of-the-bomb), on how the shockwave is drawn
+**Devlog:** [Shader of the bomb](/games/devlog/shader-of-the-bomb/), on how the shockwave is drawn
 
 ## Enemies and the spawn director
 
@@ -64,17 +64,17 @@ Enemies arrive in formations (lines, columns, grids, wave queues) that move as a
 
 A **spawn director** decides what comes next. It earns credits over time and spends them on groups of enemies, so every run plays differently. Each level is a list of stages, and each stage sets the pressure, how enemies arrive and from where.
 
-**Devlog:** [The game director](/games/devlog/game-director)
+**Devlog:** [The game director](/games/devlog/game-director/)
 
 ## Tools
 
 Because the director makes its own decisions, tuning a level means seeing *why* it does what it does. The **Level Debugger** shows a run as a timeline: credits saved, the price of the group it is saving for, enemies alive against the limit, and every group it sent, with actions to jump to a stage, give credits or spawn a group on the spot.
 
-<figure><img src="/media/voxel-circuit/level-debugger.png" alt="Level Debugger: the director timeline during a run" loading="lazy" /><figcaption>The Level Debugger, an editor window built for tuning the spawn director.</figcaption></figure>
+<figure><img src="/media/voxel-circuit/level-debugger.png" width="997" height="870" alt="Level Debugger: the director timeline during a run" loading="lazy" /><figcaption>The Level Debugger, an editor window built for tuning the spawn director.</figcaption></figure>
 
 The city wraps all the way around the arena, so it is seen from every angle. Rather than placing hundreds of buildings by hand, a **City Generator** stacks pieces from a small voxel kit (made with a Python script) into buildings, laid out along grid streets or in noise clusters. A seed makes a layout repeatable, so I can try many skylines and keep the best.
 
-<figure><img src="/media/voxel-circuit/city-generator.png" alt="City Generator settings in the Unity Inspector" loading="lazy" /><figcaption>The City Generator in the Inspector.</figcaption></figure>
+<figure><img src="/media/voxel-circuit/city-generator.png" width="1006" height="564" alt="City Generator settings in the Unity Inspector" loading="lazy" /><figcaption>The City Generator in the Inspector.</figcaption></figure>
 
 ## Architecture
 
@@ -83,4 +83,4 @@ The city wraps all the way around the arena, so it is seen from every angle. Rat
 - Bullets, enemies, debris and pulses are pooled or share particle systems, so a kill creates no new GameObjects.
 - Ships are authored as voxel grids and exported as a merged mesh with hidden faces removed, palette textures, an editable `.vox` file and the per-cube data the debris uses.
 
-<figure><video data-src="/media/voxel-circuit/menu-dial.mp4" poster="/media/voxel-circuit/menu-dial.jpg" muted loop playsinline></video><figcaption>Main menu: the words sit on a dial made in UI Toolkit, around a tunnel of cubes in real 3D. The whole tunnel is one mesh, moved by a shader. Starting a level dives into it, which hides the loading.</figcaption></figure>
+<figure><video data-src="/media/voxel-circuit/menu-dial.mp4" poster="/media/voxel-circuit/menu-dial.jpg" width="1080" height="608" muted loop playsinline></video><figcaption>Main menu: the words sit on a dial made in UI Toolkit, around a tunnel of cubes in real 3D. The whole tunnel is one mesh, moved by a shader. Starting a level dives into it, which hides the loading.</figcaption></figure>

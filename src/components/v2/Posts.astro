@@ -3,4 +3,4 @@
 import { formatDate } from '../../lib/content.js';
 const { posts } = Astro.props;
 ---
-<ul class="posts">{posts.map((p) => <li><a href={`/games/devlog/${p.id}`}><b>{p.data.title}{p.data.draft && ' (draft, only visible locally)'}</b><span>{formatDate(p.data.date)}</span><span>{p.data.summary}</span></a></li>)}</ul>
+<ul class="posts">{posts.map((p) => <li><a href={`/games/devlog/${p.id}/`}><b>{p.data.title}{p.data.draft && ' (draft, only visible locally)'}</b><span>{formatDate(p.data.date)}</span><span>{p.data.summary}</span></a></li>)}</ul>

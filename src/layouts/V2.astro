@@ -7,7 +7,7 @@ import Visits from '../components/Visits.astro';
 import { profile } from '../data/resume.js';
 interface Props { title: string; description?: string; theme: 'story' | 'games' | 'films' | 'me'; section?: string }
 const { title, description = 'Anudeep Mareedu: interactive, game and narrative designer.', theme, section } = Astro.props;
-const tabs = [['Home', '/'], ['Games', '/games'], ['Films', '/films'], ['Me', '/about']];
+const tabs = [['Home', '/'], ['Games', '/games/'], ['Films', '/films/'], ['Me', '/about/']];
 ---
 <html lang="en" data-theme={theme}>
   <head>
@@ -41,4 +41,5 @@ const tabs = [['Home', '/'], ['Games', '/games'], ['Films', '/films'], ['Me', '/
 </html>
 <script>
   import '../v2/header.js';
+  import '../v2/go.js';
 </script>

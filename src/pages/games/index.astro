@@ -62,20 +62,20 @@ const done = (name) => projects.find((p) => p.data.title === name)?.data.progres
             const play = link(p, 'play'), source = link(p, 'source');
             return (
               <article id={p.id} class:list={['feature', { flip: i % 2 }]}>
-                <a class="shot" href={`/games/${p.id}`} aria-label={`${p.data.title} case study`}>
+                <a class="shot" href={`/games/${p.id}/`} aria-label={`${p.data.title} case study`}>
                   <img src={clip(p)?.replace(/\.mp4$/, '.jpg') ?? p.data.cover} alt="" width="960" height="540" loading="lazy" decoding="async" />
                   {clip(p) && <video data-src={clip(p)} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>}
                   <span class="open">{p.data.playable ? 'Open and play' : 'Open the case study'}<Icon name="next" /></span>
                 </a>
                 <div class="about">
-                  <h3><a class="title" href={`/games/${p.id}`}><span>{p.data.title}</span><Icon name="next" /></a></h3>
+                  <h3><a class="title" href={`/games/${p.id}/`}><span>{p.data.title}</span><Icon name="next" /></a></h3>
                   <p class="meta">{p.data.status}. {p.data.engine.replace(/ · /g, ', ')}</p>
                   {p.data.progress && <Progress value={p.data.progress} />}
                   <p class="lead">{p.data.tagline}</p>
                   <ul class="dots">{p.data.highlights.map((h) => <li>{h}</li>)}</ul>
                   <div class="row">
                     {play && !play.locked && <a class="btn solid" href={play.url} target="_blank" rel="noopener"><Icon name="play" />{play.label}</a>}
-                    <a class:list={['btn', { solid: !play || play.locked }]} href={`/games/${p.id}`}>Case study<Icon name="next" /></a>
+                    <a class:list={['btn', { solid: !play || play.locked }]} href={`/games/${p.id}/`}>Case study<Icon name="next" /></a>
                     {source && <a class="btn" href={source.url} target="_blank" rel="noopener"><Logo name="github" size={20} />Source</a>}
                   </div>
                   {play?.locked && <p class="meta soft">{play.label} coming later.</p>}
@@ -166,7 +166,7 @@ const done = (name) => projects.find((p) => p.data.title === name)?.data.progres
           <div>
             <p class="big">I make reusable systems that scale for games and multiplayer.</p>
             <dl>{[['Class', 'Software engineer'], ['Subclass', 'Writer, filmmaker'], ['Base', 'Bengaluru, India']].map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-            <div class="row"><a class="btn solid" href="/about">Meet me<Icon name="next" /></a><a class="btn" href={profile.links.email} data-copy-email><Icon name="mail" /><span class="label">Email</span><span class="visually-hidden" role="status"></span></a></div>
+            <div class="row"><a class="btn solid" href="/about/">Meet me<Icon name="next" /></a><a class="btn" href={profile.links.email} data-copy-email><Icon name="mail" /><span class="label">Email</span><span class="visually-hidden" role="status"></span></a></div>
           </div>
         </div>
         <h3>Achievements</h3>

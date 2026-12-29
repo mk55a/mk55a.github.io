@@ -25,7 +25,7 @@ const nextStill = (next.data.clip ?? next.data.video)?.replace(/\.mp4$/, '.jpg')
 ---
 <V2 title={`${data.title} — Case study — Anudeep Mareedu`} description={data.tagline} theme="games" section="Games">
   <main id="main">
-    <nav class="wrap backbar" aria-label="Back"><a href={`/games#${project.id}`}><Icon name="back" />Featured Projects</a></nav>
+    <nav class="wrap backbar" aria-label="Back"><a href={`/games/#${project.id}`}><Icon name="back" />Featured Projects</a></nav>
     <header class="wrap case">
       <Grain as="h1" parts={[[data.title, true]]} />
       <p class="big">{data.tagline}</p>
@@ -65,11 +65,11 @@ const nextStill = (next.data.clip ?? next.data.video)?.replace(/\.mp4$/, '.jpg')
     {posts.length > 0 && <section class="wrap log" id="devlog"><Grain parts={[['Devlog']]} /><Posts posts={posts} /></section>}
 
     <nav class="wrap next" aria-label="Next project">
-      <a class="reel" href={`/games/${next.id}`}>
+      <a class="reel" href={`/games/${next.id}/`}>
         <span class="thumb"><img src={nextStill} alt="" width="960" height="540" loading="lazy" /></span>
         <span>Next game<b>{next.data.title}</b></span><Icon name="next" />
       </a>
-      <a class="btn" href={`/games#${project.id}`}><Icon name="back" />Back to Featured Projects</a>
+      <a class="btn" href={`/games/#${project.id}`}><Icon name="back" />Back to Featured Projects</a>
     </nav>
   </main>
   <Foot />

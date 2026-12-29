@@ -59,7 +59,7 @@ const facts = (d) => [d.form, d.year, d.runtime].filter(Boolean).join(', ');
           <div>
             <p class="big">I don’t choose an idea. It chooses me, and I decide how it’s conveyed.</p>
             <dl>{[['Class', 'Writer, filmmaker'], ['Subclass', 'Software engineer'], ['Base', 'Bengaluru, India'], ['Status', 'Actively developing scripts']].map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-            <div class="row"><a class="btn solid" href="/about">Meet me<Icon name="next" /></a><a class="btn" href={profile.links.email} data-copy-email><Icon name="mail" /><span class="label">Email</span><span class="visually-hidden" role="status"></span></a></div>
+            <div class="row"><a class="btn solid" href="/about/">Meet me<Icon name="next" /></a><a class="btn" href={profile.links.email} data-copy-email><Icon name="mail" /><span class="label">Email</span><span class="visually-hidden" role="status"></span></a></div>
           </div>
         </div>
       </section>
