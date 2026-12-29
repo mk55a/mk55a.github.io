@@ -40,6 +40,7 @@ const nextStill = (next.data.clip ?? next.data.video)?.replace(/\.mp4$/, '.jpg')
         {data.links.filter((l) => !l.locked).map((l) => (
           <a class:list={['btn', { solid: l.kind === 'play' }]} href={l.url} target="_blank" rel="noopener">{l.kind === 'source' ? <Logo name="github" size={20} /> : <Icon name={l.kind === 'play' ? 'play' : 'out'} />}{l.label}</a>
         ))}
+        {posts.length > 0 && <a class="btn" href="#devlog">Read the devlog<Icon name="next" /></a>}
       </div>
       {locked.map((l) => <p class="meta soft">{l.label} coming later.</p>)}
     </header>
@@ -54,14 +55,14 @@ const nextStill = (next.data.clip ?? next.data.video)?.replace(/\.mp4$/, '.jpg')
           <figcaption class="note">The game loads when you press play, and may have sound. <a href={data.playable.url} target="_blank" rel="noopener">Open it in its own tab</a></figcaption>
         </figure>
       )}
-      {data.video ? <div class="shot"><img src={data.video.replace(/\.mp4$/, '.jpg')} alt={data.coverAlt} width="960" height="540" /><video data-src={data.video} muted loop playsinline preload="none"></video></div>
+      {data.video ? <div class="shot"><img src={data.video.replace(/\.mp4$/, '.jpg')} alt={data.coverAlt} width="960" height="540" /><video data-src={data.video} data-small={data.clip} muted loop playsinline preload="none"></video></div>
         : !data.playable && <div class="shot"><img src={data.cover} alt={data.coverAlt} width="960" height="540" /></div>}
       {data.playable && !data.video && <ul class="dots points">{data.highlights.map((h) => <li>{h}</li>)}</ul>}
     </div>
 
     <div class="wrap prose"><Content /></div>
 
-    {posts.length > 0 && <section class="wrap log"><Grain parts={[['Devlog']]} /><Posts posts={posts} /></section>}
+    {posts.length > 0 && <section class="wrap log" id="devlog"><Grain parts={[['Devlog']]} /><Posts posts={posts} /></section>}
 
     <nav class="wrap next" aria-label="Next project">
       <a class="reel" href={`/games/${next.id}`}>

@@ -21,12 +21,12 @@
 .prose table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 18px; line-height: 1.45; } .prose th, .prose td { padding: 12px 18px 12px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; } .prose td:first-child { font-weight: 700; } .prose th { color: var(--hi); }
 .prose > figure, .prose > .clips, .prose > .shots { max-width: 1080px; margin-block: 2.2em; } .prose .clips, .prose .shots { display: grid; gap: 26px; }
 .prose .clips { grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); } .prose .shots { grid-template-columns: repeat(auto-fit, minmax(150px, 230px)); justify-content: center; }
-.prose figure { margin: 0; } .prose figure img, .prose figure video { display: block; width: 100%; height: auto; border-radius: var(--r-pic); background: var(--panel); } .prose .clips video { aspect-ratio: 16 / 9; object-fit: cover; } .prose .shots img { aspect-ratio: 375 / 812; object-fit: cover; }
+.prose figure { margin: 0; } .prose > figure { margin: 2.2em auto; } .prose figure img, .prose figure video { display: block; width: 100%; height: auto; border-radius: var(--r-pic); background: var(--panel); } .prose .clips video { aspect-ratio: 16 / 9; object-fit: cover; } .prose .shots img { aspect-ratio: 375 / 812; object-fit: cover; }
 .prose figcaption { margin-top: 10px; font-size: 18px; line-height: 1.35; color: var(--muted); }
 .next { display: grid; justify-items: start; gap: 20px; } .next .reel { width: 100%; }
 .next .reel > svg:last-child { flex: none; }
 .next .reel b { font-size: 34px; } .next .reel > svg { width: 34px; height: 34px; margin-right: 10px; color: var(--accent); } .next .reel > span:nth-child(2) { flex: 1 1 180px; }
 @media (max-width: 860px) { .media.both, .media:has(.points) { grid-template-columns: minmax(0, 1fr); } .points { font-size: 20px; } }
-.log { display: grid; gap: 24px; padding-bottom: clamp(40px, 5vw, 72px); }
+.log { scroll-margin-top: calc(var(--head) + 64px); display: grid; gap: 24px; padding-bottom: clamp(40px, 5vw, 72px); }
 .prose pre, .prose table { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 .post .case { padding-bottom: 0; } .post .prose { padding-top: clamp(28px, 3vw, 44px); }

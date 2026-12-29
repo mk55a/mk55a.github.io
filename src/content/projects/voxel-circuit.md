@@ -11,9 +11,10 @@ highlights:
   - Cylinder maths drive movement, steering, spawning and collision across the seam
   - A credit-based spawn director, with an editor timeline to debug its decisions
   - Voxel destruction, toon shading and a procedurally generated city
-cover: /media/voxel-circuit/progress-6-gameplay.jpg
-coverAlt: The Kestrel fighting waves of Chasers and Bombers above a voxel city
-video: /media/voxel-circuit/progress-6-gameplay.mp4
+cover: /media/voxel-circuit/gameplay-2026-12.jpg
+coverAlt: The player’s ship sets off a plasma shockwave against a swarm of Chasers above a voxel city
+video: /media/voxel-circuit/gameplay-2026-12.mp4
+clip: /media/voxel-circuit/gameplay-2026-12-small.mp4
 links:
   - { label: Source on GitHub, url: 'https://github.com/mk55a/VoxelCircuit', kind: source }
   - { label: Windows build, url: 'https://github.com/mk55a/VoxelCircuit/releases', kind: play, locked: true } # remove `locked` to open it again
@@ -38,7 +39,9 @@ Getting there meant building my own tools for tuning movement, attacks, animatio
 
 ## The cylinder
 
-Every object is stored as an **angle and a height** on the cylinder, not as a world position. Wrap-around needs no teleporting at the edges, and shortest-angle maths handles steering, spawning and collision across the seam. The curved UI follows the same maths.
+Every object is stored as an **angle and a height** on the cylinder, not as a world position. Wrap-around needs no teleporting at the edges, and shortest-angle maths handles steering, spawning and collision across the seam.
+
+**Devlog:** [Cylinder maths: a world with no edges](/games/devlog/cylinder-maths)
 
 ## Movement and feel
 
@@ -46,6 +49,8 @@ Every object is stored as an **angle and a height** on the cylinder, not as a wo
 - The ship banks into turns, the camera leads in the direction of travel, and the field of view widens while boosting.
 - The shockwave is a ring that grows from the ship and sweeps around the whole cylinder, clearing everything it passes.
 - Ship, weapon, enemy and effect settings are ScriptableObject assets, so tuning happens in the Inspector.
+
+**Devlog:** [Shader of the bomb](/games/devlog/shader-of-the-bomb), on how the shockwave is drawn
 
 ## Enemies and the spawn director
 
@@ -58,6 +63,8 @@ Every object is stored as an **angle and a height** on the cylinder, not as a wo
 Enemies arrive in formations (lines, columns, grids, wave queues) that move as a group and break into individual AI near the player.
 
 A **spawn director** decides what comes next. It earns credits over time and spends them on groups of enemies, so every run plays differently. Each level is a list of stages, and each stage sets the pressure, how enemies arrive and from where.
+
+**Devlog:** [The game director](/games/devlog/game-director)
 
 ## Tools
 
@@ -76,4 +83,4 @@ The city wraps all the way around the arena, so it is seen from every angle. Rat
 - Bullets, enemies, debris and pulses are pooled or share particle systems, so a kill creates no new GameObjects.
 - Ships are authored as voxel grids and exported as a merged mesh with hidden faces removed, palette textures, an editable `.vox` file and the per-cube data the debris uses.
 
-<figure><video data-src="/media/voxel-circuit/menu-ring.mp4" poster="/media/voxel-circuit/menu-ring.jpg" muted loop playsinline></video><figcaption>Main menu in UI Toolkit: screens drawn into a texture, shown on curved glass panels on a turning ring.</figcaption></figure>
+<figure><video data-src="/media/voxel-circuit/menu-dial.mp4" poster="/media/voxel-circuit/menu-dial.jpg" muted loop playsinline></video><figcaption>Main menu: the words sit on a dial made in UI Toolkit, around a tunnel of cubes in real 3D. The whole tunnel is one mesh, moved by a shader. Starting a level dives into it, which hides the loading.</figcaption></figure>
