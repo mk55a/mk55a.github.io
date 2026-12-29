@@ -4,13 +4,14 @@ import Grain from '../../components/v2/Grain.astro';
 import Icon from '../../components/v2/Icon.astro';
 import Tabs from '../../components/v2/Tabs.astro';
 import Foot from '../../components/v2/Foot.astro';
+import Posts from '../../components/v2/Posts.astro';
 import Progress from '../../components/v2/Progress.astro';
 import Portrait from '../../components/v2/Portrait.astro';
 import Logo from '../../components/Logo.astro';
 import '../../styles/v2-pages.css';
 import { achievements, sprites } from '../../data/achievements.js';
 import { profile, stats, shippedGames, experience, education, skills, otherSkills } from '../../data/resume.js';
-import { getProjects, getPosts, formatDate } from '../../lib/content.js';
+import { getProjects, getPosts } from '../../lib/content.js';
 
 const projects = await getProjects();
 const posts = (await getPosts()).slice(0, 4);
@@ -152,7 +153,7 @@ const done = (name) => projects.find((p) => p.data.title === name)?.data.progres
       <section id="devlog">
         <Grain parts={[['Devlog']]} />
         {posts.length ? (
-          <ul class="posts">{posts.map((p) => <li><a href={`/games/devlog/${p.id}`}><b>{p.data.title}{p.data.draft && ' (draft, only visible locally)'}</b><span>{formatDate(p.data.date)}</span><span>{p.data.summary}</span></a></li>)}</ul>
+          <Posts posts={posts} />
         ) : (
           <p class="lead">Notes from these projects are on the way. Until then, the commit history of <a href="https://github.com/mk55a/VoxelCircuit" target="_blank" rel="noopener">Voxel Circuit</a> shows it growing feature by feature.</p>
         )}

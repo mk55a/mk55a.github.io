@@ -6,24 +6,27 @@ import V2 from '../../../layouts/V2.astro';
 import Grain from '../../../components/v2/Grain.astro';
 import Icon from '../../../components/v2/Icon.astro';
 import Foot from '../../../components/v2/Foot.astro';
-import { getPosts, formatDate } from '../../../lib/content.js';
+import Posts from '../../../components/v2/Posts.astro';
+import { getPosts, getProjects, formatDate } from '../../../lib/content.js';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
-  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+  const names = Object.fromEntries((await getProjects()).map((p) => [p.id, p.data.title]));
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post, game: names[post.data.project], more: posts.filter((p) => p !== post && !p.data.draft && p.data.project === post.data.project) } }));
 }
-const { post } = Astro.props;
+const { post, game, more } = Astro.props;
 const { Content } = await render(post);
 ---
 <V2 title={`${post.data.title} — Devlog — Anudeep Mareedu`} description={post.data.summary} theme="games" section="Games">
-  <main id="main">
+  <main id="main" class="post">
+    <nav class="wrap backbar" aria-label="Back"><a href="/games#devlog"><Icon name="back" />Devlog</a></nav>
     <header class="wrap case">
-      <a class="back" href="/games/devlog"><Icon name="back" />Devlog</a>
       <Grain as="h1" parts={[[post.data.title, true]]} />
       <p class="big">{post.data.summary}</p>
-      <p class="note">{formatDate(post.data.date)}{post.data.draft && ', draft, only visible locally'}</p>
+      <p class="note">{game && <><a href={`/games/${post.data.project}`}>{game}</a>, </>}{formatDate(post.data.date)}{post.data.draft && ', draft, only visible locally'}</p>
     </header>
     <div class="wrap prose"><Content /></div>
+    {game && more.length > 0 && <section class="wrap log"><Grain parts={[[`More on ${game}`]]} /><Posts posts={more} /></section>}
   </main>
   <Foot />
 </V2>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 500" width="420" height="500" role="img" aria-label="The ring from above. The short way from the ship at 350 degrees to the enemy at 10 degrees crosses the seam and is 20 degrees. The long way round is 340 degrees." font-family="'Anek Latin', system-ui, 'Segoe UI', sans-serif" font-size="19" font-weight="600">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c9a98a"/></marker>
+  </defs>
+  <rect width="420" height="500" fill="#25130c"/>
+  <circle cx="210" cy="194" r="170" fill="none" stroke="#ffe6c7" stroke-width="2"/>
+  <path d="M234.3 331.9A140 140 0 1 0 185.7 331.9" fill="none" stroke="#c9a98a" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
+  <path d="M239.5 361.4A170 170 0 0 1 180.5 361.4" fill="none" stroke="#ffb03b" stroke-width="7"/>
+  <line x1="210" y1="346" x2="210" y2="394" stroke="#ffe6c7" stroke-width="2"/>
+  <circle cx="239.5" cy="361.4" r="9" fill="#3fd0f5"/>
+  <circle cx="180.5" cy="361.4" r="9" fill="#ff4fa0"/>
+  <g fill="#ffe6c7" text-anchor="middle">
+    <text x="210" y="184" fill="#c9a98a">The long way: 340°</text>
+    <text x="210" y="209" fill="#c9a98a">about 356 m</text>
+    <text x="264" y="392" text-anchor="start" fill="#3fd0f5">Ship, 350°</text>
+    <text x="156" y="392" text-anchor="end" fill="#ff4fa0">Enemy, 10°</text>
+    <text x="210" y="417">Seam: 360° = 0°</text>
+    <text x="210" y="450" fill="#ffb03b" font-size="21">The short way: 20°, about 21 m</text>
+    <text x="210" y="480" fill="#c9a98a" font-size="17">Seen from above, camera at the bottom</text>
+  </g>
+</svg>

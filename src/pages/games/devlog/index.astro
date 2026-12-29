@@ -5,7 +5,8 @@ import V2 from '../../../layouts/V2.astro';
 import Grain from '../../../components/v2/Grain.astro';
 import Icon from '../../../components/v2/Icon.astro';
 import Foot from '../../../components/v2/Foot.astro';
-import { getPosts, formatDate } from '../../../lib/content.js';
+import Posts from '../../../components/v2/Posts.astro';
+import { getPosts } from '../../../lib/content.js';
 const posts = await getPosts();
 ---
 <V2 title="Devlog — Anudeep Mareedu" description="Notes from building games and tools." theme="games" section="Games">
@@ -13,7 +14,7 @@ const posts = await getPosts();
     <a class="back" href="/games#devlog"><Icon name="back" />Games</a>
     <Grain as="h1" parts={[['Devlog', true]]} />
     {posts.length === 0 && <p class="lead">No posts yet.</p>}
-    <ul class="posts">{posts.map((p) => <li><a href={`/games/devlog/${p.id}`}><b>{p.data.title}{p.data.draft && ' (draft, only visible locally)'}</b><span>{formatDate(p.data.date)}</span><span>{p.data.summary}</span></a></li>)}</ul>
+    <Posts posts={posts} />
   </main>
   <Foot />
 </V2>

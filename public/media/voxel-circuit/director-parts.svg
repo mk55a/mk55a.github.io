@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 614" width="420" height="614" role="img" aria-label="Class diagram. LevelManager creates SpawnDirector. SpawnDirector contains CreditWallet, GroupPlanner, LaneTracker, StreakMeter and SituationRunner. It sees the game through four interfaces: IPlayerWatch, IEnemyCensus, IKillFeed and IEnemySpawner. PlayerWatch, EnemyPool and EnemySpawner implement them." font-family="'Anek Latin', system-ui, 'Segoe UI', sans-serif" font-size="16" font-weight="600">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c9a98a"/></marker></defs>
+  <rect width="420" height="614" fill="#25130c"/>
+  <g fill="none" stroke="#c9a98a" stroke-width="2">
+    <path d="M210 62V92" marker-end="url(#a)"/>
+    <path d="M108 316V364" marker-end="url(#a)"/><path d="M312 316V364" marker-end="url(#a)"/>
+  </g>
+  <g fill="#3a2015" stroke="#ffe6c7" stroke-width="1.5">
+    <rect x="110" y="18" width="200" height="44" rx="8"/>
+    <rect x="20" y="94" width="380" height="222" rx="10" stroke="#ffb03b" stroke-width="3"/>
+    <g stroke="#c9a98a"><rect x="34" y="150" width="170" height="46" rx="8"/><rect x="216" y="150" width="170" height="46" rx="8"/><rect x="34" y="204" width="170" height="46" rx="8"/><rect x="216" y="204" width="170" height="46" rx="8"/><rect x="34" y="258" width="352" height="46" rx="8"/></g>
+    <g stroke="#3fd0f5" stroke-dasharray="6 4"><rect x="20" y="366" width="184" height="96" rx="8"/><rect x="216" y="366" width="184" height="96" rx="8"/><rect x="20" y="472" width="184" height="96" rx="8"/><rect x="216" y="472" width="184" height="96" rx="8"/></g>
+  </g>
+  <g fill="#ffe6c7" text-anchor="middle">
+    <text x="210" y="46" font-size="18">LevelManager</text>
+    <text x="222" y="83" text-anchor="start" fill="#c9a98a">creates</text>
+    <text x="210" y="122" fill="#ffb03b" font-size="21">SpawnDirector</text>
+    <text x="210" y="142" fill="#c9a98a" font-size="15">decides what comes next</text>
+    <text x="119" y="170">CreditWallet</text><text x="119" y="188" fill="#c9a98a" font-size="14">what it can spend</text>
+    <text x="301" y="170">GroupPlanner</text><text x="301" y="188" fill="#c9a98a" font-size="14">picks the next group</text>
+    <text x="119" y="224">LaneTracker</text><text x="119" y="242" fill="#c9a98a" font-size="14">where you like to fly</text>
+    <text x="301" y="224">StreakMeter</text><text x="301" y="242" fill="#c9a98a" font-size="14">how well you're doing</text>
+    <text x="210" y="278">SituationRunner</text><text x="210" y="296" fill="#c9a98a" font-size="14">which attack comes, and when</text>
+    <text x="210" y="346" fill="#3fd0f5">sees the game through</text>
+    <g font-size="17" fill="#3fd0f5"><text x="112" y="392">IPlayerWatch</text><text x="308" y="392">IEnemySpawner</text><text x="112" y="498">IEnemyCensus</text><text x="308" y="498">IKillFeed</text></g>
+    <g font-size="14" fill="#c9a98a"><text x="112" y="414">height, hits, alive or not</text><text x="308" y="414">“bring this group in”</text><text x="112" y="520">how many are alive</text><text x="308" y="520">an enemy was destroyed</text></g>
+    <g font-size="15"><text x="112" y="446">by PlayerWatch</text><text x="308" y="446">by EnemySpawner</text><text x="112" y="552">by EnemyPool</text><text x="308" y="552">by EnemyPool</text></g>
+    <text x="210" y="596" fill="#c9a98a" font-size="15">Dashed = an interface (a promise, not a class)</text>
+  </g>
+</svg>
